@@ -1,0 +1,11 @@
+export { default as HeroSection } from './sections/HeroSection.jsx';
+export { default as IntegrationsSection } from './sections/IntegrationsSection.jsx';
+export { default as ConnectedBusinessSection } from './sections/ConnectedBusinessSection.jsx';
+export { default as ApproachSection } from './sections/ApproachSection.jsx';
+export { default as JourneySection } from './sections/JourneySection.jsx';
+export { default as ModulesSection } from './sections/ModulesSection.jsx';
+export { default as SetupSection } from './sections/SetupSection.jsx';
+export { default as LocalBusinessSection } from './sections/LocalBusinessSection.jsx';
+export { default as SecuritySection } from './sections/SecuritySection.jsx';
+export { default as FounderSection } from './sections/FounderSection.jsx';
+export { default as FaqSection } from './sections/FaqSection.jsx';
