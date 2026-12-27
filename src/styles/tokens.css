@@ -1,86 +1,86 @@
-/* MBOOT Design Tokens · Midnight Violet, Porcelain, Celadon, Vanilla Custard, Atomic Tangerine & Light Gold */
+/* MBOOT Design Tokens · Coffee Bean, Porcelain, Celadon, Vanilla Custard & Atomic Tangerine */
 :root {
-  /* Core MBOOT Experiment Palette */
+  /* Core MBOOT Hybrid Brand Palette */
+  --coffee-bean: #261C15;
+  --porcelain: #F7F7F2;
   --celadon: #BCD8C1;
   --vanilla-custard: #D6DBB2;
-  --light-gold: #E3D985;
   --atomic-tangerine: #E57A44;
-  --midnight-violet: #422040;
-  --porcelain: #F7F7F2;
 
-  /* Derived Functional Tones (High-Contrast Extensions strictly from the 6-colour palette) */
+  /* Derived Functional Tones (High-Contrast Extensions strictly from the 5-colour palette) */
   --tangerine-hover: #EE8C5B;
   --tangerine-soft: rgba(229, 122, 68, 0.34);
   --tangerine-light-ink: #8C330A;
-  --tangerine-on-bg-ink: #2A1229;
+  --tangerine-on-bg-ink: #1E1510;
+  --tangerine-on-bg-ink-2: #261C15;
   --celadon-hover: #CEE4D2;
   --celadon-ink: #254A32;
   --celadon-tint-bg: #E7F1E9;
   --celadon-tint-border: rgba(37, 74, 50, 0.28);
   --custard-deep: #C7CCA2;
-  --violet-ink-2: #533151;
-  --violet-muted: #5F3E5D;
+  --coffee-ink-2: #43342A;
+  --coffee-muted: #5F4E42;
 
-  /* Dark Midnight Violet Canvas & Stepped Plum Interface Surfaces */
-  --color-slate: var(--midnight-violet);
-  --color-slate-2: #4C264A;
-  --color-slate-3: #572D55;
-  --color-slate-deep: #2D142C;
+  /* Dark Coffee Bean Canvas & Balanced Neutral-Espresso Surfaces (never muddy brown) */
+  --color-slate: var(--coffee-bean);
+  --color-slate-2: #2D241E;
+  --color-slate-3: #362C25;
+  --color-slate-deep: #1C1510;
   --color-slate-ink: var(--porcelain);
-  --color-slate-ink-2: #E7E1E6;
-  --color-slate-muted: #C2B3C1;
-  --color-slate-rule: rgba(247, 247, 242, 0.14);
-  --color-slate-rule-strong: rgba(247, 247, 242, 0.25);
+  --color-slate-ink-2: #E2DDD6;
+  --color-slate-muted: #BAB0A5;
+  --color-slate-rule: rgba(247, 247, 242, 0.13);
+  --color-slate-rule-strong: rgba(247, 247, 242, 0.24);
 
-  /* Light Porcelain Paper, Vanilla Custard & Celadon Secondary Surfaces */
+  /* Light Porcelain Paper, Celadon & Vanilla Custard Surfaces */
   --color-paper: var(--porcelain);
   --color-well: var(--vanilla-custard);
   --color-well-2: var(--custard-deep);
   --color-celadon-surface: var(--celadon);
   --color-card: #FCFCF9;
-  --color-ink: var(--midnight-violet);
-  --color-ink-2: var(--violet-ink-2);
-  --color-muted: var(--violet-muted);
-  --color-rule: rgba(66, 32, 64, 0.14);
-  --color-rule-strong: rgba(66, 32, 64, 0.26);
+  --color-ink: var(--coffee-bean);
+  --color-ink-2: var(--coffee-ink-2);
+  --color-muted: var(--coffee-muted);
+  --color-rule: rgba(38, 28, 21, 0.13);
+  --color-rule-strong: rgba(38, 28, 21, 0.25);
 
   /* Semantic Accents & Signals */
-  --color-accent: var(--midnight-violet);
-  --color-accent-hover: #572D55;
+  --color-accent: var(--coffee-bean);
+  --color-accent-hover: #3B2D23;
   --color-accent-ink: var(--porcelain);
   --color-accent-dark-bg: var(--atomic-tangerine);
   --color-accent-dark-hover: var(--tangerine-hover);
   --color-accent-dark-ink: var(--tangerine-on-bg-ink);
   --color-celadon-btn-bg: var(--celadon);
   --color-celadon-btn-hover: var(--celadon-hover);
-  --color-celadon-btn-ink: var(--midnight-violet);
+  --color-celadon-btn-ink: var(--coffee-bean);
   --color-signal-ready: var(--celadon);
-  --color-signal-pending: var(--light-gold);
-  --color-signal-review-bg: rgba(227, 217, 133, 0.14);
-  --color-signal-review-border: rgba(227, 217, 133, 0.36);
-  --color-signal-review-ink: var(--light-gold);
+  --color-signal-pending: var(--atomic-tangerine);
+  --color-signal-review-bg: rgba(229, 122, 68, 0.14);
+  --color-signal-review-border: rgba(229, 122, 68, 0.36);
+  --color-signal-review-ink: var(--atomic-tangerine);
   --color-receipt-border: rgba(188, 216, 193, 0.44);
 
-  /* Architecture MBOOT Core Focal Surface (Deep Plum-Violet + Celadon Edge) */
-  --color-core-bg: #361935;
+  /* Architecture MBOOT Core Focal Surface (Balanced Slate-Olive Espresso + Celadon Edge) */
+  --color-core-bg: #29241E;
   --color-core-border: rgba(188, 216, 193, 0.44);
   --color-core-rule: rgba(247, 247, 242, 0.16);
   --color-core-rule-soft: rgba(247, 247, 242, 0.14);
 
   /* Subtle Surface & Interactive Tints */
-  --color-link-rule: rgba(66, 32, 64, 0.32);
+  --color-link-rule: rgba(38, 28, 21, 0.30);
   --color-link-rule-light: rgba(188, 216, 193, 0.44);
-  --color-outline-dark-bg: rgba(45, 20, 44, 0.42);
+  --color-outline-dark-bg: rgba(38, 28, 21, 0.38);
   --color-outline-dark-hover-border: rgba(247, 247, 242, 0.48);
-  --color-menu-summary-bg: rgba(45, 20, 44, 0.68);
-  --color-demo-tint-1: rgba(34, 14, 33, 0.28);
-  --color-demo-tint-2: rgba(34, 14, 33, 0.36);
-  --color-demo-tint-3: rgba(34, 14, 33, 0.46);
-  --color-demo-tint-4: rgba(34, 14, 33, 0.48);
+  --color-menu-summary-bg: rgba(38, 28, 21, 0.66);
+  --color-demo-tint-1: rgba(28, 21, 16, 0.28);
+  --color-demo-tint-2: rgba(28, 21, 16, 0.36);
+  --color-demo-tint-3: rgba(28, 21, 16, 0.46);
+  --color-demo-tint-4: rgba(28, 21, 16, 0.48);
   --color-paper-hover: rgba(247, 247, 242, 0.56);
-  --hero-scrim-edge: rgba(66, 32, 64, 0.44);
-  --hero-scrim-mobile-top: rgba(66, 32, 64, 0.88);
-  --hero-scrim-mobile-mid: rgba(66, 32, 64, 0.76);
+  --hero-scrim-edge: rgba(38, 28, 21, 0.40);
+  --hero-scrim-mobile-top: rgba(38, 28, 21, 0.86);
+  --hero-scrim-mobile-mid: rgba(38, 28, 21, 0.74);
 
   /* Light-Ground Status Tokens (Atomic Tangerine Attention / Celadon Confirmed) */
   --color-warning-light-bg: #FBF0E9;
@@ -90,70 +90,86 @@
   --color-success-light-border: var(--celadon-tint-border);
   --color-success-light-ink: var(--celadon-ink);
   --color-selection-bg: rgba(188, 216, 193, 0.42);
-  --color-focus: var(--light-gold);
+  --color-focus: var(--celadon);
   --color-focus-light: var(--atomic-tangerine);
 
-  /* Smoked Midnight-Violet Glass — Hero Command Center & Scrolled Nav */
-  --glass-bg: rgba(45, 20, 44, 0.78);
-  --glass-bg-deep: rgba(45, 20, 44, 0.88);
-  --glass-bg-nav: rgba(66, 32, 64, 0.92);
+  /* Restrained Smoked-Espresso Glass — Hero Command Center, MBOOT Core & Arch Screen */
+  --glass-bg: rgba(34, 25, 19, 0.68);
+  --glass-bg-deep: rgba(24, 18, 13, 0.84);
+  --glass-bg-nav: rgba(38, 28, 21, 0.92);
+  --glass-topbar: rgba(22, 16, 12, 0.44);
+  --glass-tabs: rgba(22, 16, 12, 0.24);
+  --glass-inspector: rgba(20, 14, 10, 0.36);
+  --glass-statusbar: rgba(20, 14, 10, 0.46);
   --glass-layer: rgba(247, 247, 242, 0.06);
   --glass-layer-hover: rgba(247, 247, 242, 0.12);
-  --glass-layer-mint: rgba(188, 216, 193, 0.16);
-  --glass-layer-teal: rgba(188, 216, 193, 0.20);
-  --glass-divider: rgba(247, 247, 242, 0.14);
-  --glass-blur: 16px;
-  --glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.18), inset 0 0 0 1px rgba(247, 247, 242, 0.11);
-  --glass-ring-soft: inset 0 1px 0 rgba(247, 247, 242, 0.10), inset 0 0 0 1px rgba(247, 247, 242, 0.07);
-  --well-ring: inset 0 1px 0 rgba(255, 255, 255, 0.84), inset 0 0 0 1px rgba(66, 32, 64, 0.09);
-  --hero-scrim-photo: rgba(66, 32, 64, 0.84);
-  --hero-scrim-mid: rgba(66, 32, 64, 0.56);
-  --hero-scrim-soft: rgba(66, 32, 64, 0.26);
-  --modal-backdrop: rgba(34, 14, 33, 0.74);
-  --photo-scrim-top: rgba(66, 32, 64, 0.34);
+  --glass-layer-mint: rgba(188, 216, 193, 0.14);
+  --glass-layer-teal: rgba(188, 216, 193, 0.18);
+  --glass-divider: rgba(247, 247, 242, 0.12);
+  --glass-blur: 18px;
+  --glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.18), 0 0 0 1px rgba(247, 247, 242, 0.11);
+  --glass-shadow-soft: 0 32px 72px -24px rgba(14, 9, 6, 0.58), 0 10px 24px -12px rgba(14, 9, 6, 0.34);
+
+  /* Layered Translucent Celadon-Espresso Surface — MBOOT Core Centerpiece */
+  --core-glass-bg: rgba(188, 216, 193, 0.085);
+  --core-glass-border: rgba(188, 216, 193, 0.26);
+  --core-glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.15), 0 22px 48px -26px rgba(10, 6, 4, 0.56);
+  --core-chip-bg: rgba(247, 247, 242, 0.06);
+  --core-chip-border: rgba(247, 247, 242, 0.14);
+  --app-action-hover: #ECECE4;
+  --well-ring: inset 0 1px 0 rgba(255, 255, 255, 0.84), inset 0 0 0 1px rgba(38, 28, 21, 0.09);
+  --hero-scrim-photo: rgba(38, 28, 21, 0.74);
+  --hero-scrim-mid: rgba(38, 28, 21, 0.36);
+  --hero-scrim-soft: rgba(38, 28, 21, 0.12);
+  --hero-scrim-edge: rgba(38, 28, 21, 0.24);
+  --modal-backdrop: rgba(24, 17, 12, 0.72);
+  --photo-scrim-top: rgba(38, 28, 21, 0.34);
   --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 
-  /* Soft Plum Ambient Elevation */
-  --shadow-glass: 0 36px 80px -28px rgba(26, 10, 25, 0.66), 0 12px 28px -12px rgba(26, 10, 25, 0.42);
-  --shadow-card: 0 18px 44px -24px rgba(66, 32, 64, 0.16), 0 4px 12px -4px rgba(66, 32, 64, 0.08);
-  --shadow-float: 0 28px 64px -24px rgba(26, 10, 25, 0.38);
-  --shadow-subtle: 0 6px 18px -8px rgba(66, 32, 64, 0.12);
+  /* Soft Warm Ambient Elevation */
+  --shadow-glass: 0 36px 80px -28px rgba(18, 12, 8, 0.64), 0 12px 28px -12px rgba(18, 12, 8, 0.38);
+  --shadow-card: 0 18px 44px -24px rgba(38, 28, 21, 0.14), 0 4px 12px -4px rgba(38, 28, 21, 0.06);
+  --shadow-float: 0 28px 64px -24px rgba(18, 12, 8, 0.36);
+  --shadow-subtle: 0 6px 18px -8px rgba(38, 28, 21, 0.10);
 
-  /* Typography — DM Serif Display (Selective Editorial), Manrope (UI/Body), Hind Siliguri (Bangla) */
-  --font-serif: "DM Serif Display", "Hind Siliguri", Georgia, serif;
-  --font-display: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
-  --font-bengali: "Hind Siliguri", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Typography — Instrument Serif (Selective Editorial), DM Sans (UI/Body), Hind Siliguri (Bangla) */
+  --font-serif: "Instrument Serif", "Hind Siliguri", Georgia, serif;
+  --font-display: "DM Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-bengali: "Hind Siliguri", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --display-weight: 600;
   --serif-weight: 400;
-  --tracking-serif: -0.015em;
-  --tracking-display: -0.024em;
-  --tracking-tight: -0.016em;
+  --tracking-serif: -0.012em;
+  --tracking-display: -0.022em;
+  --tracking-tight: -0.014em;
 
-  /* Fluid Type Scale (Preserved) */
+  /* Fluid Type Scale — DM Sans operational scale + Instrument Serif editorial display */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-lead: clamp(1.0625rem, 0.45vw + 0.96rem, 1.25rem);
   --text-title: clamp(1.25rem, 0.75vw + 1.05rem, 1.5625rem);
-  --text-section: clamp(2.125rem, 2.7vw + 1.2rem, 3.25rem);
-  --text-display: clamp(2.85rem, 4.3vw + 1.1rem, 4.6rem);
+  --text-section: clamp(2.05rem, 2.5vw + 1.15rem, 3rem);
+  --text-section-serif: clamp(2.35rem, 3.05vw + 1.25rem, 3.6rem);
+  --text-display: clamp(3.15rem, 4.9vw + 1.15rem, 5.15rem);
 
-  /* Coherent Rounded Radius Ladder (Preserved) */
+  /* Coherent Rounded Radius Ladder */
   --radius-stage: 24px;
+  --radius-app: 16px;
   --radius-surface: 20px;
   --radius-panel: 14px;
   --radius-inner: 10px;
   --radius-tag: 8px;
   --radius-pill: 999px;
 
-  /* Spacing Scale (Preserved) */
+  /* Spacing Scale */
   --space-3xs: 4px;
   --space-2xs: 6px;
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 16px;
+  --space-app: 20px;
   --space-lg: 24px;
   --space-xl: 36px;
   --space-2xl: 56px;
