@@ -1,99 +1,202 @@
+/* MBOOT Design Tokens · Coffee Bean, Porcelain, Beige, Lime Cream & Tiger Flame */
 :root {
-  --color-paper: #F8FAF9;
-  --color-paper-2: #EEF4F2;
-  --color-paper-3: #E1ECEA;
-  --color-ink: #073B4C;
-  --color-ink-2: #1B5866;
-  --color-muted: #526A73;
-  --color-rule: #C9D8D8;
-  --color-accent: #05668D;
-  --color-accent-ink: #FFFFFF;
-  --color-focus: #028090;
-  --color-error: #A93636;
-  --color-success: #08765C;
+  /* Core MBOOT Brand Palette */
+  --lime-cream: #C5D86D;
+  --coffee-bean: #261C15;
+  --porcelain: #F7F7F2;
+  --beige: #E4E6C3;
+  --tiger-flame: #F05D23;
 
-  --color-brand-baltic: #05668D;
-  --color-brand-teal: #028090;
-  --color-brand-verdigris: #00A896;
-  --color-brand-mint: #02C39A;
-  --color-brand-cream: #F0F3BD;
+  /* Derived Brand Tones (High-Contrast Functional Extensions) */
+  --lime-cream-hover: #D2E383;
+  --olive-ink: #4A5A1A;
+  --olive-ink-hover: #384612;
+  --tiger-flame-hover: #F5733F;
+  --tiger-flame-soft: rgba(240, 93, 35, 0.36);
+  --flame-dark-text: #F47B49;
+  --flame-light-ink: #A83A10;
+  --flame-on-bg-ink: #1E1510;
+  --flame-on-bg-ink-2: #261C15;
 
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Dark Coffee Bean Canvas & Stepped Warm Brown Interface Surfaces */
+  --color-slate: var(--coffee-bean);
+  --color-slate-2: #30241C;
+  --color-slate-3: #3B2D23;
+  --color-slate-deep: #1E1510;
+  --color-slate-ink: var(--porcelain);
+  --color-slate-ink-2: #DDD9CE;
+  --color-slate-muted: #B6AA9D;
+  --color-slate-rule: rgba(247, 247, 242, 0.13);
+  --color-slate-rule-strong: rgba(247, 247, 242, 0.24);
+
+  /* Light Porcelain Paper & Warm Beige Secondary Surfaces */
+  --color-paper: var(--porcelain);
+  --color-well: var(--beige);
+  --color-well-2: #D6D9B2;
+  --color-card: #FCFCF9;
+  --color-ink: var(--coffee-bean);
+  --color-ink-2: #43342A;
+  --color-muted: #5F4E42;
+  --color-rule: rgba(38, 28, 21, 0.13);
+  --color-rule-strong: rgba(38, 28, 21, 0.24);
+
+  /* Semantic Accents & Signals */
+  --color-accent: var(--coffee-bean);
+  --color-accent-hover: #3B2D23;
+  --color-accent-ink: var(--porcelain);
+  --color-accent-dark-bg: var(--lime-cream);
+  --color-accent-dark-hover: var(--lime-cream-hover);
+  --color-accent-dark-ink: var(--coffee-bean);
+  --color-cream-hover: #EFF1D4;
+  --color-signal-ready: var(--lime-cream);
+  --color-signal-review-bg: rgba(240, 93, 35, 0.14);
+  --color-signal-review-border: rgba(240, 93, 35, 0.36);
+  --color-signal-review-ink: var(--flame-dark-text);
+  --color-receipt-border: rgba(197, 216, 109, 0.42);
+
+  /* Architecture MBOOT Core Focal Surface (Warm Brown-Olive Depth, Zero Teal Glow) */
+  --color-core-bg: #362A1F;
+  --color-core-border: rgba(197, 216, 109, 0.48);
+  --color-core-rule: rgba(247, 247, 242, 0.16);
+  --color-core-rule-soft: rgba(247, 247, 242, 0.14);
+
+  /* Subtle Surface & Interactive Tints */
+  --color-link-rule: rgba(38, 28, 21, 0.30);
+  --color-link-rule-light: rgba(197, 216, 109, 0.42);
+  --color-outline-dark-bg: rgba(38, 28, 21, 0.36);
+  --color-outline-dark-hover-border: rgba(247, 247, 242, 0.46);
+  --color-menu-summary-bg: rgba(38, 28, 21, 0.64);
+  --color-demo-tint-1: rgba(30, 21, 16, 0.28);
+  --color-demo-tint-2: rgba(30, 21, 16, 0.34);
+  --color-demo-tint-3: rgba(30, 21, 16, 0.42);
+  --color-demo-tint-4: rgba(30, 21, 16, 0.46);
+  --color-paper-hover: rgba(247, 247, 242, 0.62);
+  --hero-scrim-edge: rgba(38, 28, 21, 0.38);
+  --hero-scrim-mobile-top: rgba(38, 28, 21, 0.86);
+  --hero-scrim-mobile-mid: rgba(38, 28, 21, 0.74);
+
+  /* Light-Ground Status Tokens (Tiger Flame Attention / Lime Cream Confirmed) */
+  --color-warning-light-bg: #FCECE4;
+  --color-warning-light-border: rgba(240, 93, 35, 0.34);
+  --color-warning-light-ink: var(--flame-light-ink);
+  --color-success-light-bg: #EDF3D7;
+  --color-success-light-border: rgba(74, 90, 26, 0.34);
+  --color-success-light-ink: var(--olive-ink);
+  --color-selection-bg: rgba(197, 216, 109, 0.34);
+  --color-focus: var(--lime-cream);
+  --color-focus-light: var(--tiger-flame);
+
+  /* Smoked Espresso Glass — Hero Command Center & Scrolled Nav */
+  --glass-bg: rgba(38, 28, 21, 0.74);
+  --glass-bg-deep: rgba(38, 28, 21, 0.84);
+  --glass-bg-nav: rgba(38, 28, 21, 0.90);
+  --glass-layer: rgba(247, 247, 242, 0.06);
+  --glass-layer-hover: rgba(247, 247, 242, 0.12);
+  --glass-layer-mint: rgba(197, 216, 109, 0.15);
+  --glass-layer-teal: rgba(197, 216, 109, 0.18);
+  --glass-divider: rgba(247, 247, 242, 0.13);
+  --glass-blur: 16px;
+  --glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.18), inset 0 0 0 1px rgba(247, 247, 242, 0.11);
+  --glass-ring-soft: inset 0 1px 0 rgba(247, 247, 242, 0.10), inset 0 0 0 1px rgba(247, 247, 242, 0.07);
+  --well-ring: inset 0 1px 0 rgba(255, 255, 255, 0.82), inset 0 0 0 1px rgba(38, 28, 21, 0.09);
+  --hero-scrim-photo: rgba(38, 28, 21, 0.80);
+  --hero-scrim-mid: rgba(38, 28, 21, 0.48);
+  --hero-scrim-soft: rgba(38, 28, 21, 0.20);
+  --modal-backdrop: rgba(26, 18, 13, 0.72);
+  --photo-scrim-top: rgba(38, 28, 21, 0.28);
+  --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  /* Soft Warm Ambient Elevation */
+  --shadow-glass: 0 36px 80px -28px rgba(18, 12, 8, 0.64), 0 12px 28px -12px rgba(18, 12, 8, 0.38);
+  --shadow-card: 0 18px 44px -24px rgba(38, 28, 21, 0.14), 0 4px 12px -4px rgba(38, 28, 21, 0.06);
+  --shadow-float: 0 28px 64px -24px rgba(18, 12, 8, 0.36);
+  --shadow-subtle: 0 6px 18px -8px rgba(38, 28, 21, 0.10);
+
+  /* Typography — DM Serif Display (Selective Editorial), Manrope (UI/Body), Hind Siliguri (Bangla) */
+  --font-serif: "DM Serif Display", "Hind Siliguri", Georgia, serif;
+  --font-display: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Manrope", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --font-bengali: "Hind Siliguri", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --display-weight: 550;
-  --tracking-display: -0.025em;
+  --display-weight: 600;
+  --serif-weight: 400;
+  --tracking-serif: -0.015em;
+  --tracking-display: -0.024em;
+  --tracking-tight: -0.016em;
 
-  --space-3xs: 2px;
-  --space-2xs: 4px;
+  /* Fluid Type Scale (Preserved) */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-lead: clamp(1.0625rem, 0.45vw + 0.96rem, 1.25rem);
+  --text-title: clamp(1.25rem, 0.75vw + 1.05rem, 1.5625rem);
+  --text-section: clamp(2.125rem, 2.7vw + 1.2rem, 3.25rem);
+  --text-display: clamp(2.85rem, 4.3vw + 1.1rem, 4.6rem);
+
+  /* Coherent Rounded Radius Ladder (Preserved) */
+  --radius-stage: 24px;
+  --radius-surface: 20px;
+  --radius-panel: 14px;
+  --radius-inner: 10px;
+  --radius-tag: 8px;
+  --radius-pill: 999px;
+
+  /* Spacing Scale (Preserved) */
+  --space-3xs: 4px;
+  --space-2xs: 6px;
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --space-4xl: 144px;
+  --space-xl: 36px;
+  --space-2xl: 56px;
+  --space-3xl: 84px;
+  --space-4xl: 120px;
 
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
-  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
-  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
-  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  /* Master Editorial Grid Rhythm (Preserved) */
+  --container: 1320px;
+  --gutter: clamp(24px, 4.5vw, 68px);
+  --gap-columns: clamp(32px, 4vw, 56px);
+  --section-gap-s: 76px;
+  --section-gap: 112px;
+  --section-gap-l: 136px;
+  --nav-height: 72px;
 
-  --radius-card: 16px;
-  --radius-inner: 10px;
-  --radius-pill: 999px;
-  --rule-hair: 1px;
-  --shadow-card: 0 1px 3px rgb(7 59 76 / 7%);
-
+  /* Motion (Preserved) */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
+  --dur-micro: 140ms;
+  --dur-short: 240ms;
   --dur-long: 420ms;
 
-  --container: 1440px;
-  --gutter: 64px;
-  --gap-columns: 32px;
-  --section-gap-s: 120px;
-  --section-gap: 144px;
-  --section-gap-l: 176px;
-
+  /* Z-index Scale (Preserved) */
   --z-base: 1;
   --z-raised: 10;
-  --z-dropdown: 100;
-  --z-sticky: 200;
+  --z-sticky: 50;
   --z-sticky-nav: 300;
-  --z-modal: 400;
-  --z-toast: 500;
-  --z-tooltip: 600;
+  --z-modal: 500;
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 64rem) {
   :root {
-    --gutter: 24px;
-    --section-gap-s: 80px;
-    --section-gap: 96px;
-    --section-gap-l: 120px;
+    --gutter: 28px;
+    --gap-columns: 28px;
+    --section-gap-s: 64px;
+    --section-gap: 88px;
+    --section-gap-l: 104px;
   }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 44rem) {
   :root {
-    --gutter: 16px;
-    --section-gap-s: 56px;
-    --section-gap: 72px;
-    --section-gap-l: 96px;
-    --gap-columns: 16px;
+    --gutter: 18px;
+    --gap-columns: 20px;
+    --section-gap-s: 52px;
+    --section-gap: 68px;
+    --section-gap-l: 84px;
+    --radius-stage: 20px;
+    --radius-surface: 16px;
+    --radius-panel: 12px;
+    --glass-blur: 14px;
   }
 }

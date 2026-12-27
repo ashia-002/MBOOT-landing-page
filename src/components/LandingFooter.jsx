@@ -1,38 +1,31 @@
 export default function LandingFooter() {
   return (
-  <>
-    <footer
-      className="border-t border-stone-200/80 py-10 px-4 sm:px-6 text-xs sm:text-sm text-muted">
-      <div
-        className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div
-          className="flex items-center gap-2">
-          <span
-            className="font-extrabold text-ink text-base">
-            MB
-            <span
-              className="text-terracotta">●</span>
-            OT
+    <footer className="mboot-footer">
+      <div className="mboot-container mboot-footer__inner">
+        <div className="mboot-footer__brand">
+          <span className="mboot-footer__wordmark">
+            <span>MB</span>
+            <span className="mboot-footer__dot" aria-hidden="true"></span>
+            <span>OT</span>
           </span>
-          <span>— Your business, booted.</span>
+          <span data-i18n="footer_tagline">Your business, booted.</span>
         </div>
-        <div
-          className="flex flex-wrap items-center justify-center gap-5">
-          <button
-            onClick={() => { window.switchView('overview') }}
-            className="hover:text-ink">Overview</button>
-          <button
-            onClick={() => { window.switchView('features') }}
-            className="hover:text-ink">Platform Explore MBOOT</button>
-          <button
-            onClick={() => { window.navigateToSection('security') }}
-            className="hover:text-ink">Control & Trust</button>
-          <button
-            onClick={() => { window.openModal('booking') }}
-            className="font-semibold text-terracotta hover:underline">Book setup call</button>
-        </div>
+
+        <nav className="mboot-footer__links" aria-label="Footer navigation">
+          <button type="button" onClick={() => window.switchView('overview')} className="mboot-footer__link" data-i18n="nav_overview">
+            Overview
+          </button>
+          <button type="button" onClick={() => window.switchView('features')} className="mboot-footer__link" data-i18n="nav_all_features">
+            Explore capabilities
+          </button>
+          <button type="button" onClick={() => window.navigateToSection('security')} className="mboot-footer__link" data-i18n="footer_control">
+            Control &amp; Trust
+          </button>
+          <button type="button" onClick={() => window.openModal('booking')} className="mboot-footer__link mboot-footer__link--cta" data-i18n="cta_primary">
+            Book a free setup call
+          </button>
+        </nav>
       </div>
     </footer>
-  </>
   );
 }

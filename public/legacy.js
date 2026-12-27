@@ -1,961 +1,1508 @@
+(function initMbootLanding() {
+  document.documentElement.classList.add('js');
 
-    function refreshIcons() {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
     }
+  }
 
-    refreshIcons();
+  refreshIcons();
 
-    let currentView = 'overview';
-    let currentLang = 'en';
-    let currentVertical = 'cafe';
-    let heroApproved = false;
-    let offlineSynced = false;
-    let activeFeatureGroup = 'all';
-    let featureSearchQuery = '';
-    let allCardsFlipped = false;
+  let currentView = 'overview';
+  let currentLang = 'en';
+  let currentVertical = 'cafe';
+  let currentJourneyVertical = 'cafe';
+  let heroApproved = false;
+  let activeFeatureGroup = 'all';
+  let featureSearchQuery = '';
+  let allCardsExpanded = false;
+  let activeApproachIndex = 0;
+  let selectedConflictChoice = null;
 
-    // View Switching (Overview Landing Page <-> Complete Features A-L Page)
-    function switchView(view) {
-      currentView = view;
-      const overviewEl = document.getElementById('view-overview');
-      const featuresEl = document.getElementById('view-features');
-      const btnOverview = document.getElementById('nav-view-overview');
-      const btnFeatures = document.getElementById('nav-view-features');
+  // Header scroll state (transparent over hero -> Dusk smoked glass once scrolled)
+  function updateHeaderScrollState() {
+    const header = document.getElementById('site-header');
+    if (!header) return;
+    const hero = document.getElementById('hero-section');
+    const heroPastTop = hero ? hero.getBoundingClientRect().top < -28 : window.scrollY > 28;
+    const isScrolled = window.scrollY > 28 || heroPastTop;
+    header.classList.toggle('is-scrolled', isScrolled);
+    header.classList.toggle('is-features-view', currentView === 'features');
+  }
+
+  window.addEventListener('scroll', updateHeaderScrollState, { passive: true });
+  const heroElForHeader = document.getElementById('hero-section');
+  if (heroElForHeader && 'IntersectionObserver' in window) {
+    const headerObserver = new IntersectionObserver(
+      () => updateHeaderScrollState(),
+      { threshold: [0, 0.2, 0.5, 0.9, 1] }
+    );
+    headerObserver.observe(heroElForHeader);
+  }
+  updateHeaderScrollState();
+
+  // View Switching (Overview Landing Page <-> Explore Capabilities A-F)
+  function switchView(view) {
+    currentView = view;
+    const overviewEl = document.getElementById('view-overview');
+    const featuresEl = document.getElementById('view-features');
+    const btnOverview = document.getElementById('nav-view-overview');
+    const btnFeatures = document.getElementById('nav-view-features');
+
+    if (btnOverview) {
+      btnOverview.classList.toggle('is-active', view === 'overview');
       btnOverview.setAttribute('aria-current', view === 'overview' ? 'page' : 'false');
+    }
+    if (btnFeatures) {
+      btnFeatures.classList.toggle('is-active', view === 'features');
       btnFeatures.setAttribute('aria-current', view === 'features' ? 'page' : 'false');
-
-      if (view === 'features') {
-        overviewEl.classList.add('hidden');
-        featuresEl.classList.remove('hidden');
-        btnFeatures.className = "px-3 sm:px-3.5 py-1.5 rounded-full bg-charcoal text-white shadow-2xs transition-all flex items-center gap-1.5";
-        btnOverview.className = "px-3 sm:px-3.5 py-1.5 rounded-full text-muted hover:text-ink transition-all";
-        renderFeaturesInventory();
-      } else {
-        featuresEl.classList.add('hidden');
-        overviewEl.classList.remove('hidden');
-        btnOverview.className = "px-3 sm:px-3.5 py-1.5 rounded-full bg-charcoal text-white shadow-2xs transition-all";
-        btnFeatures.className = "px-3 sm:px-3.5 py-1.5 rounded-full text-muted hover:text-ink transition-all flex items-center gap-1.5";
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      refreshIcons();
     }
 
-    // Navigate to an Overview section even if currently viewing Explore capabilities
-    function navigateToSection(sectionId) {
-      if (currentView !== 'overview') {
-        switchView('overview');
-        setTimeout(() => {
-          const el = document.getElementById(sectionId);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 80);
-      } else {
+    if (view === 'features') {
+      overviewEl.classList.add('hidden');
+      featuresEl.classList.remove('hidden');
+      renderFeaturesInventory();
+    } else {
+      featuresEl.classList.add('hidden');
+      overviewEl.classList.remove('hidden');
+    }
+
+    updateHeaderScrollState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    refreshIcons();
+  }
+
+  function navigateToSection(sectionId) {
+    if (currentView !== 'overview') {
+      switchView('overview');
+      setTimeout(() => {
         const el = document.getElementById(sectionId);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 90);
+    } else {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // Approach Tour interactive stage selector
+  const approachMetaKeys = [
+    { titleKey: 'trust1_title', tagKey: 'trust1_tag' },
+    { titleKey: 'trust2_title', tagKey: 'trust2_tag' },
+    { titleKey: 'trust3_title', tagKey: 'trust3_tag' }
+  ];
+
+  function selectApproachStage(index) {
+    activeApproachIndex = index;
+    [0, 1, 2].forEach((i) => {
+      const stageBtn = document.getElementById(`approach-stage-${i}`);
+      const photoEl = document.getElementById(`approach-photo-${i}`);
+      const active = i === index;
+      if (stageBtn) {
+        stageBtn.classList.toggle('is-active', active);
+        stageBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
       }
-    }
-
-    // Complete  Capability details for the MBOOT platform
-    const featureCategories = [
-      {
-        code: "A", group: "platform", eyebrow: "Foundation", shortTitle: "MBOOT Platform",
-        title: "MBOOT Platform · Shared foundation",
-        subtitle: "Business workspaces, tenant context and enabled applications",
-        photo: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80",
-        badge: "Platform Foundation",
-        badgeClass: "bg-emerald-500/90 text-white",
-        items: [
-          { name: "Business-specific workspaces", desc: "MBOOT is designed to keep each organization in its own tenant context, with its own business information, users and enabled applications." },
-          { name: "Shared platform services", desc: "A common platform brings the Command Center, agent capabilities and connected business applications into one workspace." },
-          { name: "Tenant configuration", desc: "Branding, roles, policies and application access are configured for the organization. The exact setup is confirmed during deployment." },
-          { name: "Connected applications", desc: "ERPNext and other separately deployed applications retain their own product names and are connected where the tenant setup supports them." }
-        ]
-      },
-      {
-        code: "B", group: "platform", eyebrow: "Governance", shortTitle: "Trust & approvals",
-        title: "Trust, permissions and approvals",
-        subtitle: "Policy checks, role-based access and human-reviewed actions",
-        photo: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80",
-        badge: "Human Oversight",
-        badgeClass: "bg-terracotta text-white",
-        items: [
-          { name: "Role-based permissions", desc: "Access is governed by the user's role and the permissions configured for the tenant." },
-          { name: "Human approval for agent changes", desc: "The agent can prepare proposed business changes, but writes are held for an authorized person to approve." },
-          { name: "Policy and safety checks", desc: "The core includes policy checks, prompt-injection scanning, private-data redaction and tools denied by default." },
-          { name: "Signed approvals", desc: "The platform core includes signed approval mechanisms. The exact approval workflow is verified as part of deployment." }
-        ]
-      },
-      {
-        code: "C", group: "platform", eyebrow: "Workspace", shortTitle: "Command Center",
-        title: "MBOOT Command Center",
-        subtitle: "A central workspace for staff, agent access and approvals",
-        photo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
-        badge: "Built · Deployment Checks Required",
-        badgeClass: "bg-emerald-500/90 text-white",
-        items: [
-          { name: "Central workspace", desc: "A browser-based workspace brings tenant navigation, application access and staff tools together." },
-          { name: "Approvals list", desc: "Staff can review proposed agent actions that require human approval." },
-          { name: "AI assistant for staff", desc: "The MBOOT Agent helps staff work with available business context and records. Its available tools depend on the connected applications." },
-          { name: "Voice and Desk entry points", desc: "The Command Center includes Call-now voice and Desk coverage in the documented build. External communication channels still require setup." }
-        ]
-      },
-      {
-        code: "D", group: "office", eyebrow: "Knowledge", shortTitle: "Business knowledge",
-        title: "Business information and knowledge",
-        subtitle: "Use approved business context to support staff answers",
-        photo: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=800&q=80",
-        badge: "Configured Per Pilot",
-        badgeClass: "bg-amber-500/90 text-white",
-        items: [
-          { name: "Business context", desc: "The agent can use information made available through the configured business systems to help staff answer questions." },
-          { name: "Knowledge search", desc: "The platform includes a vector database for knowledge search. The source material and retrieval scope must be configured for each business." },
-          { name: "Grounded responses", desc: "Responses should be based on available business information; unsupported questions should be handed to staff rather than treated as confirmed facts." }
-        ]
-      },
-      {
-        code: "E", group: "office", eyebrow: "Operations", shortTitle: "Business operations",
-        title: "Business operations · ERPNext and travel workflows",
-        subtitle: "Business records, travel packages, departures and bookings",
-        photo: "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80",
-        badge: "Built · Tenant Setup Required",
-        badgeClass: "bg-emerald-500/90 text-white",
-        items: [
-          { name: "ERPNext back office", desc: "ERPNext provides business records and back-office applications. Available functions depend on the tenant's installed apps and configuration." },
-          { name: "Travel operations", desc: "The travel application includes packages, departures and booking records, with a deterministic quote engine and supporting travel documents." },
-          { name: "Human-reviewed updates", desc: "Agent-proposed changes to business records are subject to the configured approval process." },
-          { name: "No live payment claim", desc: "Payment adapters are sandbox-only. A production payment gateway and a complete online booking-to-payment journey are not currently ready." }
-        ]
-      },
-      {
-        code: "F", group: "office", eyebrow: "Web presence", shortTitle: "Business website",
-        title: "Public business website",
-        subtitle: "Present your services, offers and business information online",
-        photo: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80",
-        badge: "Website Pages Built",
-        badgeClass: "bg-emerald-500/90 text-white",
-        items: [
-          { name: "Public information pages", desc: "The documented website includes offers, services, contact and help pages." },
-          { name: "Tenant-specific content", desc: "The public presence can present the business and its services in the context of the configured tenant." },
-          { name: "Online booking and checkout", desc: "A complete customer booking and payment journey is not ready. Do not treat the current website as a live e-commerce checkout." }
-        ]
-      }
-    ];
-    function renderFeaturesInventory() {
-      const grid = document.getElementById('features-inventory-grid');
-      const emptyState = document.getElementById('features-empty-state');
-      const q = featureSearchQuery.trim().toLowerCase();
-
-      const filtered = featureCategories.filter(cat => {
-        const matchesGroup = activeFeatureGroup === 'all' || cat.group === activeFeatureGroup;
-        if (!matchesGroup) return false;
-        if (!q) return true;
-        const inTitle = cat.title.toLowerCase().includes(q) || cat.shortTitle.toLowerCase().includes(q) || cat.code.toLowerCase() === q;
-        const inItems = cat.items.some(it => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
-        return inTitle || inItems;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      grid.innerHTML = filtered.map(cat => {
-        const matchingItems = q
-          ? cat.items.filter(it => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || cat.title.toLowerCase().includes(q))
-          : cat.items;
-        const autoFlipClass = (q.length > 0 || allCardsFlipped) ? 'is-flipped' : '';
-        const displayNumber = String(featureCategories.indexOf(cat) + 1).padStart(2, '0');
-
-        return `
-          <div id="feature-card-${cat.code}" class="flip-scene capability-card capability-card-${cat.code} ${autoFlipClass}">
-            <div class="flip-card-inner">
-
-              <!-- FRONT FACE: compact editorial card inspired by the supplied reference -->
-              <div onclick="toggleCardFlip('${cat.code}')" role="button" tabindex="0"
-                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCardFlip('${cat.code}')}"
-                   aria-label="Explore ${cat.shortTitle}" class="flip-face flip-face-front cursor-pointer group select-none">
-                <img
-                  src="${cat.photo}"
-                  onerror="this.src='https://placehold.co/600x760/23201D/F7F3EB?text=MBOOT'"
-                  alt="${cat.title}"
-                  class="w-full h-full object-cover object-center"
-                />
-                <div class="capability-image-wash"></div>
-                <div class="capability-card-top">
-                  <span class="capability-category">${cat.eyebrow}</span>
-                  <span class="capability-arrow" aria-hidden="true">
-                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                  </span>
-                </div>
-                <div class="capability-card-copy">
-                  <p class="capability-card-index">${displayNumber} <span>/</span> ${cat.eyebrow}</p>
-                  <h3 class="module-card-title">${cat.shortTitle}</h3>
-                  <p class="module-card-description">${cat.subtitle}</p>
-                  <span class="capability-explore-label">Explore <i data-lucide="arrow-up-right" class="w-3 h-3"></i></span>
-                </div>
-              </div>
-
-              <!-- BACK FACE: detailed capability list; existing flip interaction retained -->
-              <div class="flip-face flip-face-back bg-white border border-stone-200/90 p-4 sm:p-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-stone-200/80 shrink-0">
-                  <div>
-                    <div class="text-[10px] font-semibold uppercase tracking-[0.12em] text-terracotta">${cat.eyebrow}</div>
-                    <h3 class="text-sm sm:text-base font-semibold text-ink leading-snug mt-1.5 tracking-tight">
-                      ${cat.title}
-                    </h3>
-                  </div>
-                  <button onclick="toggleCardFlip('${cat.code}')" class="shrink-0 w-8 h-8 rounded-full bg-sand hover:bg-stone-200 text-ink flex items-center justify-center transition-colors" title="Flip back to image" aria-label="Flip back">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                  </button>
-                </div>
-
-                <div class="overflow-y-auto pr-1 space-y-2.5 flex-1">
-                  ${matchingItems.map(item => `
-                    <div class="text-xs leading-relaxed flex items-start gap-2 bg-cream/70 rounded-xl p-2.5 border border-stone-200/60">
-                      <span class="w-1.5 h-1.5 rounded-full bg-terracotta mt-1.5 shrink-0"></span>
-                      <div>
-                        <span class="font-bold text-ink">${item.name}.</span>
-                        <span class="text-muted"> ${item.desc}</span>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="pt-3 mt-2 border-t border-stone-200/70 flex items-center justify-between text-[11px] shrink-0">
-                  <span class="font-semibold text-muted">${cat.items.length} capabilities</span>
-                  <button onclick="toggleCardFlip('${cat.code}')" class="font-semibold text-terracotta hover:underline flex items-center gap-1">
-                    <span>Back to image</span>
-                    <i data-lucide="corner-up-left" class="w-3 h-3"></i>
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      refreshIcons();
-    }
-
-    function toggleCardFlip(code) {
-      const card = document.getElementById(`feature-card-${code}`);
-      if (card) {
-        card.classList.toggle('is-flipped');
-      }
-    }
-
-    function toggleFlipAllCards() {
-      allCardsFlipped = !allCardsFlipped;
-      const btn = document.getElementById('btn-flip-all');
-      btn.textContent = allCardsFlipped ? 'Show photos' : 'Flip all';
-      document.querySelectorAll('.flip-scene').forEach(card => {
-        if (allCardsFlipped) {
-          card.classList.add('is-flipped');
-        } else {
-          card.classList.remove('is-flipped');
-        }
-      });
-    }
-
-    function jumpToFeatureCard(code) {
-      filterFeatures('all');
-      setTimeout(() => {
-        const card = document.getElementById(`feature-card-${code}`);
-        if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          card.classList.add('is-flipped');
-        }
-      }, 60);
-    }
-
-    function filterFeatures(group) {
-      activeFeatureGroup = group;
-      document.querySelectorAll('.f-pill').forEach(btn => {
-        if (btn.getAttribute('data-group') === group) {
-          btn.className = "f-pill pb-2 border-b-2 border-ink font-extrabold text-ink transition-all";
-        } else {
-          btn.className = "f-pill pb-2 border-b-2 border-transparent font-medium text-muted hover:text-ink transition-all";
-        }
-      });
-      renderFeaturesInventory();
-    }
-
-    function searchFeatures(val) {
-      featureSearchQuery = val;
-      renderFeaturesInventory();
-    }
-
-    function resetFeatureFilters() {
-      featureSearchQuery = '';
-      allCardsFlipped = false;
-      document.getElementById('btn-flip-all').textContent = 'Flip all';
-      document.getElementById('feature-search-input').value = '';
-      filterFeatures('all');
-    }
-
-    // Plain, owner-to-owner dictionary (EN & Bangla)
-    const i18n = {
-      en: {
-        nav_overview: "Overview",
-        nav_menu: "Menu",
-        nav_all_features: "Explore capabilities",
-        nav_how: "How it works",
-        nav_verticals: "Verticals",
-        nav_pilot_faq: "Pilot & FAQ",
-        cta_primary: "Book a free setup call",
-        cta_secondary: "Watch the 2-minute demo",
-        hero_pill: "Now onboarding our first 10 founding businesses",
-        hero_title_1: "Your business,",
-        hero_title_2: "booted.",
-        hero_sub: "A business workspace with AI assistance grounded in available records. Your team stays in control of important decisions.",
-        v_cafe: "Cafés",
-        v_cafe_single: "Café",
-        v_restaurant: "Restaurants",
-        v_restaurant_single: "Restaurant",
-        v_travel: "Travel",
-        v_retail: "Retail",
-        hero_replay: "Replay example",
-        card_approval_label: "Owner Approval",
-        btn_tap_sign: "Tap to Sign & Approve",
-        receipt_signed: "Example approval completed",
-        sec2_title: "Connect your business channels",
-        int_website: "Your website",
-        sec3_eyebrow: "A more connected way to run business",
-        sec3_title: "Your business tools should work together.",
-        sec3_body: "Businesses often rely on separate systems for customer conversations, documents, records and daily operations. MBOOT brings business information, AI assistance, staff workflows and connected applications into one workspace—helping teams work with better context and less fragmentation.",
-        sec4_title: "From business context to confident decisions.",
-        sec4_sub: "MBOOT connects relevant information with AI assistance and supported actions, while keeping people in control of important business decisions.",
-        trust1_title: "Understand the business",
-        trust1_desc: "The agent retrieves relevant information from business knowledge sources and connected applications configured for your workspace. Staff can review the context behind its responses.",
-        trust1_tag: "Business context",
-        trust2_title: "Prepare the work",
-        trust2_desc: "For supported workflows, the agent can prepare responses and proposed business actions for staff review. Available actions depend on connected systems and configured permissions.",
-        trust2_tag: "Prepared actions",
-        trust3_title: "Keep people in control",
-        trust3_desc: "Permission policies and approval steps help ensure that sensitive or business-changing actions remain under the authority of authorized people.",
-        trust3_tag: "Human oversight",
-        sec5_title: "From business context to reviewed action",
-        sec5_sub: "See how staff use available business information, AI assistance and human review. This is a workflow illustration, not an automated customer journey.",
-        sec6_title: "One workspace for essential work",
-        sec6_sub: "MBOOT brings the core workspace, AI assistance and connected business applications together. Available capabilities depend on your deployment.",
-        mod1_title: "Customer conversations",
-        mod1_desc: "Bring staff conversations into a shared support workspace. Customer inboxes and messaging channels are enabled through account and channel configuration.",
-        mod2_title: "Business records & travel",
-        mod2_desc: "Manage business and travel records through ERPNext-connected workflows. Available processes depend on the configuration of each business workspace.",
-        mod3_title: "Accounting & inventory",
-        mod3_desc: "Access ERPNext accounting and inventory applications as part of the business environment. Live transaction synchronisation depends on tenant configuration.",
-        mod4_title: "Point of sale (POS)",
-        mod4_desc: "A POS workflow is documented in the Munchies HQ back-office demo environment. Availability for a live business is confirmed against its deployment.",
-        mod5_title: "Business website",
-        mod5_desc: "The public site includes business information and offer pages. Live catalogue sync, messaging handoff, booking and checkout require further integration.",
-        mod6_title: "Social publishing",
-        mod6_desc: "TryPost has a connector in code, but publishing requires an account and owner-provided access. It is not presented as an enabled MBOOT feature.",
-        mod7_title: "MBOOT Mobile",
-        mod7_desc: "A mobile companion for selected MBOOT workflows. Supported features and availability are confirmed with each release.",
-        btn_explore_inventory: "Explore MBOOT capabilities",
-        sec7_title: "Start with your business information.",
-        sec7_sub: "Share a menu, price list or policy. Together, we confirm what information is in scope and how it will be reviewed before your pilot.",
-        sec7_kicker: "Document-first onboarding",
-        sec7_step1_title: "Share what you use",
-        sec7_step1_desc: "Menu, price list or policy",
-        sec7_step2_title: "Review it together",
-        sec7_step2_desc: "Agree on the source of truth",
-        sec7_step3_title: "Set your pilot scope",
-        sec7_step3_desc: "Know what is ready before launch",
-        sec7_demo_business: "North End Café · Menu",
-        sec7_demo_flag: "Price differs",
-        sec7_demo_prompt: "Choose which example source to use:",
-        sec7_demo_source_a: "Approved menu",
-        sec7_demo_source_b: "Onboarding notes",
-        sec7_card_head: "A practical onboarding process",
-        sec7_card_body: "Menus, price lists, brochures and policies can be reviewed during setup. Supported document processing and knowledge workflows are confirmed for each pilot.",
-        sec8_title: "A mobile companion for MBOOT.",
-        sec8_sub: "MBOOT Mobile extends selected platform experiences to a phone. Supported features and availability are confirmed with each release.",
-        sec8_card_head: "Pilot scope is confirmed before launch",
-        sec8_card_body: "Offline order capture, field-device pairing and later synchronisation are not currently offered as verified production capabilities.",
-        btn_test_offline: "Replay illustrative preview",
-        sec9_title: "Configured around your business",
-        sec9_sub: "Language, currency, customer channels and operational workflows depend on the connected applications and the agreed deployment.",
-        loc1_title: "Language-aware experience",
-        loc1_desc: "The interface includes language-aware elements. Supported languages and AI response behaviour are confirmed for the selected deployment.",
-        loc2_title: "Customer communication integrations",
-        loc2_desc: "WhatsApp is not connected by default. Messaging channels, inbox routing and customer handoff require account setup and integration testing.",
-        loc3_title: "Business-specific settings",
-        loc3_desc: "Currency, business hours, roles and workflows are configured according to the tenant and connected back-office application.",
-        sec10_eyebrow: "Plain-language safety",
-        sec10_title: "You stay in control",
-        sec10_sub: "Clear permissions and human review help your team use AI assistance while keeping responsibility for business decisions.",
-        sec10_arch_link: "Explore full technical architecture",
-        sec10_c1_title: "Your approval limits",
-        sec10_c1_desc: "Role permissions and approval policies determine which proposed actions require review. Exact coverage depends on the configured workflow.",
-        sec10_c2_title: "A record of every action",
-        sec10_c2_desc: "The platform includes signed approval mechanisms and records for governed actions. The available audit details depend on the connected workflow.",
-        sec10_c3_title: "Each business's data kept separate",
-        sec10_c3_desc: "MBOOT is designed around separate tenant contexts. Isolation and access controls must be verified for each production deployment.",
-        sec11_title: "Hi, I'm Quazi.",
-        sec11_p1: "I built MBOOT to bring business information, staff workflows and AI assistance together without taking important decisions away from the people running the business.",
-        sec11_p2: "MBOOT helps staff work with available business context and keeps proposed changes subject to human review. Integrations and live workflows are agreed and verified during each pilot.",
-        sec11_stat1: "Owner sign-off on money moves",
-        sec11_stat2: "Founding pilot cohort open now",
-        sec11_role: "Founder, MBOOT · Dhaka",
-        sec11_link: "Talk directly with me",
-        sec12_title: "Start with a focused MBOOT pilot",
-        sec12_sub: "We will agree on your business needs, connect the required applications and verify a focused set of workflows before expanding the scope.",
-        faq_heading: "Common questions from owners",
-        faq1_q: "Which features are available today?",
-        faq1_a: "The Command Center and core agent capabilities are built. ERPNext travel records and public information pages exist in the documented environment. Integrations, tenant configuration and live workflows must be checked before a pilot.",
-        faq2_q: "Can customers order and pay directly through the website?",
-        faq2_a: "Not as a complete online journey today. The booking route is missing and a production payment gateway is not connected. Payment adapters are sandbox-only.",
-        faq3_q: "Is WhatsApp or the customer inbox connected?",
-        faq3_a: "No. Chat and WhatsApp inboxes still need real setup, and WhatsApp is not connected. Channel availability depends on account access and integration work.",
-        faq4_q: "Can the AI change business records by itself?",
-        faq4_a: "The agent is designed to prepare proposed changes for human review. An authorized person must approve agent business writes. Exact approval coverage depends on the configured workflow.",
-        faq5_q: "Are mobile, offline and marketing automation features ready?",
-        faq5_a: "No. Field-device pairing and production bundle signing are pending, reactive marketing workflows are templates whose runtime has not been verified, and social publishing needs account access. Do not treat these as ready production features.",
-        sec3_statement_title: "One connected business environment.",
-        sec3_stat1: "Workspace for business information and daily work",
-        sec3_stat2: "Important decisions stay with authorized people",
-        sec2_sub: "Bring customer conversations, social touchpoints and business systems into a more connected workflow.",
-        sec2_note: "Available channels and integrations are configured with your accounts and agreed pilot scope.",
-        mod1_tag: "Shared support workspace",
-        mod2_tag: "Business operations",
-        mod3_tag: "Connected application",
-        mod4_tag: "Retail workflows",
-        mod7_tag: "Mobile companion",
-        sec10_c1_title: "Your approval limits",
-        sec10_c1_desc: "Role permissions and approval policies determine which proposed actions require review. Exact coverage depends on the configured workflow.",
-        sec10_c2_title: "A record of governed actions",
-        sec10_c2_desc: "The platform includes signed approval mechanisms and records for governed actions. Available audit details depend on the connected workflow.",
-        sec10_c3_title: "Each business has its own context",
-        sec10_c3_desc: "MBOOT is designed around separate tenant contexts. Isolation and access controls must be verified for each production deployment.",
-        sec10_c4_title: "People make the decision",
-        sec10_c4_desc: "Supported business changes are presented for an authorized person to review. Approval requirements depend on the action and configured policy.",},
-      bn: {
-        nav_overview: "ওভারভিউ",
-        nav_menu: "মেনু",
-        nav_all_features: "প্ল্যাটফর্ম মডিউল",
-        nav_how: "কীভাবে কাজ করে",
-        nav_verticals: "ব্যবসার ধরন",
-        nav_pilot_faq: "পাইলট ও প্রশ্নোত্তর",
-        cta_primary: "ফ্রি সেটআপ কল বুক করুন",
-        cta_secondary: "২ মিনিটের ডেমো দেখুন",
-        hero_pill: "প্রথম ১০টি প্রতিষ্ঠাতা ব্যবসার অনবোর্ডিং চলছে",
-        hero_title_1: "আপনার ব্যবসা,",
-        hero_title_2: "বুটেড।",
-        hero_sub: "ব্যবসার তথ্য ও সংযুক্ত রেকর্ডের ভিত্তিতে AI সহায়তাসহ একটি কর্মক্ষেত্র। গুরুত্বপূর্ণ সিদ্ধান্তের নিয়ন্ত্রণ থাকবে আপনার টিমের হাতে।",
-        v_cafe: "ক্যাফে",
-        v_cafe_single: "ক্যাফে",
-        v_restaurant: "রেস্টুরেন্ট",
-        v_restaurant_single: "রেস্টুরেন্ট",
-        v_travel: "ট্রাভেল",
-        v_retail: "রিটেইল",
-        hero_replay: "আবার দেখুন",
-        card_approval_label: "মালিকের অনুমোদন",
-        btn_tap_sign: "ট্যাপ করে স্বাক্ষর ও অনুমোদন দিন",
-        receipt_signed: "স্বাক্ষরিত রসিদ তৈরি হয়েছে",
-        sec2_title: "আপনার ব্যবসার যোগাযোগমাধ্যম যুক্ত করুন",
-        int_website: "আপনার ওয়েবসাইট",
-        sec3_eyebrow: "ব্যবসা পরিচালনার আরও সংযুক্ত পদ্ধতি",
-        sec3_title: "আপনার ব্যবসার টুলগুলো একসঙ্গে কাজ করা উচিত।",
-        sec3_body: "অনেক ব্যবসায় গ্রাহকের কথোপকথন, নথি, রেকর্ড ও দৈনন্দিন কাজের জন্য আলাদা আলাদা সিস্টেম ব্যবহার করা হয়। MBOOT ব্যবসার তথ্য, AI সহায়তা, কর্মীদের কাজের ধারা এবং সংযুক্ত অ্যাপ্লিকেশনকে একটি কর্মক্ষেত্রে আনে—যাতে দলগুলো আরও প্রাসঙ্গিক তথ্য নিয়ে কম বিচ্ছিন্নতার মধ্যে কাজ করতে পারে।",
-        sec4_title: "ব্যবসার প্রেক্ষাপট থেকে আত্মবিশ্বাসী সিদ্ধান্তে।",
-        sec4_sub: "MBOOT প্রাসঙ্গিক তথ্য, AI সহায়তা এবং সমর্থিত কাজকে একত্র করে—গুরুত্বপূর্ণ ব্যবসায়িক সিদ্ধান্তের নিয়ন্ত্রণ মানুষের হাতেই রাখে।",
-        trust1_title: "ব্যবসাকে বুঝুন",
-        trust1_desc: "এজেন্ট আপনার কর্মক্ষেত্রে কনফিগার করা ব্যবসায়িক জ্ঞানভান্ডার ও সংযুক্ত অ্যাপ্লিকেশন থেকে প্রাসঙ্গিক তথ্য সংগ্রহ করে। কর্মীরা উত্তরের পেছনের তথ্যের প্রেক্ষাপট যাচাই করতে পারেন।",
-        trust1_tag: "ব্যবসার প্রেক্ষাপট",
-        trust2_title: "কাজের প্রস্তুতি নিন",
-        trust2_desc: "সমর্থিত ওয়ার্কফ্লোতে এজেন্ট কর্মীদের পর্যালোচনার জন্য উত্তর ও প্রস্তাবিত ব্যবসায়িক কাজ প্রস্তুত করতে পারে। কী করা যাবে তা সংযুক্ত সিস্টেম ও নির্ধারিত অনুমতির ওপর নির্ভর করে।",
-        trust2_tag: "প্রস্তুতকৃত কাজ",
-        trust3_title: "নিয়ন্ত্রণ থাকুক মানুষের হাতে",
-        trust3_desc: "অনুমতি নীতি ও অনুমোদন ধাপ নিশ্চিত করতে সহায়তা করে, যাতে সংবেদনশীল বা ব্যবসায়িক পরিবর্তনকারী কাজ অনুমোদিত ব্যক্তিদের কর্তৃত্বেই থাকে।",
-        trust3_tag: "মানব তত্ত্বাবধান",
-        sec5_title: "ব্যবসার তথ্য থেকে পর্যালোচিত সিদ্ধান্ত",
-        sec5_sub: "কর্মীরা কীভাবে উপলব্ধ ব্যবসায়িক তথ্য, AI সহায়তা ও মানব পর্যালোচনা ব্যবহার করেন তা দেখুন। এটি একটি উদাহরণ, স্বয়ংক্রিয় গ্রাহক-যাত্রা নয়।",
-        sec6_title: "প্রয়োজনীয় কাজের জন্য একটি কর্মক্ষেত্র",
-        sec6_sub: "MBOOT মূল কর্মক্ষেত্র, AI সহায়তা এবং সংযুক্ত ব্যবসায়িক অ্যাপ্লিকেশনকে একত্র করে। সুবিধা ডিপ্লয়মেন্ট অনুযায়ী নির্ধারিত হয়।",
-        mod1_title: "গ্রাহক কথোপকথন",
-        mod1_desc: "কর্মীদের কথোপকথন একটি সমন্বিত সাপোর্ট কর্মক্ষেত্রে আনুন। গ্রাহক ইনবক্স ও মেসেজিং চ্যানেল অ্যাকাউন্ট এবং চ্যানেল কনফিগারেশনের মাধ্যমে চালু করা হয়।",
-        mod2_title: "ব্যবসায়িক রেকর্ড ও ট্রাভেল",
-        mod2_desc: "ERPNext-সংযুক্ত কর্মপ্রবাহের মাধ্যমে ব্যবসায়িক ও ট্রাভেল রেকর্ড পরিচালনা করুন। উপলভ্য প্রক্রিয়া প্রতিটি ব্যবসায়িক কর্মক্ষেত্রের কনফিগারেশনের ওপর নির্ভর করে।",
-        mod3_title: "হিসাব ও ইনভেন্টরি",
-        mod3_desc: "ব্যবসায়িক পরিবেশের অংশ হিসেবে ERPNext-এর হিসাবরক্ষণ ও ইনভেন্টরি অ্যাপ্লিকেশন ব্যবহার করুন। লাইভ লেনদেনের সমন্বয় টেন্যান্ট কনফিগারেশনের ওপর নির্ভর করে।",
-        mod4_title: "পয়েন্ট অব সেল (POS)",
-        mod4_desc: "Munchies HQ-এর ব্যাক-অফিস ডেমো পরিবেশে POS কর্মপ্রবাহ নথিভুক্ত রয়েছে। লাইভ ব্যবসায় এর ব্যবহার ডিপ্লয়মেন্ট অনুযায়ী নিশ্চিত করা হবে।",
-        mod5_title: "ব্যবসায়িক ওয়েবসাইট",
-        mod5_desc: "পাবলিক সাইটে ব্যবসার তথ্য ও অফার পেজ রয়েছে। লাইভ ক্যাটালগ, মেসেজিং, বুকিং ও চেকআউটের জন্য আরও ইন্টিগ্রেশন প্রয়োজন।",
-        mod6_title: "সোশ্যাল পাবলিশিং",
-        mod6_desc: "TryPost-এর কানেক্টর কোডে রয়েছে, তবে পোস্ট করতে অ্যাকাউন্ট ও মালিকের দেওয়া অ্যাক্সেস দরকার। এটিকে এখনই চালু MBOOT ফিচার হিসেবে দেখানো হচ্ছে না।",
-        mod7_title: "MBOOT Mobile",
-        mod7_desc: "MBOOT-এর নির্বাচিত কর্মপ্রবাহের জন্য একটি মোবাইল সহচর অ্যাপ। প্রতিটি রিলিজ অনুযায়ী সমর্থিত সুবিধা ও প্রাপ্যতা নিশ্চিত করা হবে।",
-        btn_explore_inventory: "মূল প্ল্যাটফর্ম মডিউল দেখুন",
-        sec7_title: "আপনার ব্যবসার তথ্য দিয়ে শুরু করুন।",
-        sec7_sub: "মেনু, মূল্যতালিকা বা নীতিমালা শেয়ার করুন। পাইলটের আগে কোন তথ্য ব্যবহার হবে এবং কীভাবে পর্যালোচনা হবে, তা আমরা একসঙ্গে ঠিক করব।",
-        sec7_kicker: "নথি দিয়ে অনবোর্ডিং",
-        sec7_step1_title: "আপনার ব্যবহৃত নথি দিন",
-        sec7_step1_desc: "মেনু, মূল্যতালিকা বা নীতিমালা",
-        sec7_step2_title: "একসঙ্গে পর্যালোচনা করুন",
-        sec7_step2_desc: "কোন তথ্যটি নির্ভরযোগ্য তা ঠিক করুন",
-        sec7_step3_title: "পাইলটের পরিধি ঠিক করুন",
-        sec7_step3_desc: "শুরুর আগে প্রস্তুত বিষয়গুলো জেনে নিন",
-        sec7_demo_business: "নর্থ এন্ড ক্যাফে · মেনু",
-        sec7_demo_flag: "দামে অমিল",
-        sec7_demo_prompt: "কোন নমুনা তথ্যটি ব্যবহার করবেন:",
-        sec7_demo_source_a: "অনুমোদিত মেনু",
-        sec7_demo_source_b: "অনবোর্ডিং নোট",
-        sec7_card_head: "বাস্তবসম্মত অনবোর্ডিং প্রক্রিয়া",
-        sec7_card_body: "সেটআপের সময় মেনু, মূল্যতালিকা, ব্রোশিওর ও নীতিমালা পর্যালোচনা করা যেতে পারে। কোন ডকুমেন্ট প্রক্রিয়াকরণ ও নলেজ ওয়ার্কফ্লো সমর্থিত তা পাইলট অনুযায়ী নিশ্চিত করা হবে।",
-        sec8_title: "MBOOT-এর জন্য একটি মোবাইল সহচর অভিজ্ঞতা।",
-        sec8_sub: "MBOOT Mobile প্ল্যাটফর্মের নির্বাচিত অভিজ্ঞতাগুলো মোবাইলে নিয়ে আসে। প্রতিটি রিলিজ অনুযায়ী সমর্থিত সুবিধা ও প্রাপ্যতা নিশ্চিত করা হবে।",
-        sec8_card_head: "লঞ্চের আগে পাইলটের পরিধি নিশ্চিত",
-        sec8_card_body: "অফলাইন অর্ডার, ফিল্ড-ডিভাইস পেয়ারিং এবং পরে সিঙ্ক করার সুবিধা এখনো যাচাইকৃত প্রোডাকশন সক্ষমতা হিসেবে দেওয়া হচ্ছে না।",
-        btn_test_offline: "উদাহরণটি আবার দেখুন",
-        sec9_title: "আপনার ব্যবসা অনুযায়ী কনফিগার",
-        sec9_sub: "ভাষা, মুদ্রা, গ্রাহক চ্যানেল ও কাজের ধারা সংযুক্ত অ্যাপ্লিকেশন এবং নির্ধারিত ডিপ্লয়মেন্টের ওপর নির্ভর করে।",
-        loc1_title: "ভাষা-সচেতন অভিজ্ঞতা",
-        loc1_desc: "ইন্টারফেসে ভাষা-সচেতন উপাদান রয়েছে। নির্বাচিত ডিপ্লয়মেন্টে কোন ভাষা ও AI উত্তর সমর্থিত তা নিশ্চিত করা হবে।",
-        loc2_title: "গ্রাহক যোগাযোগ ইন্টিগ্রেশন",
-        loc2_desc: "WhatsApp ডিফল্টভাবে সংযুক্ত নয়। মেসেজিং চ্যানেল, ইনবক্স রাউটিং ও গ্রাহক হ্যান্ডঅফের জন্য অ্যাকাউন্ট সেটআপ ও পরীক্ষা প্রয়োজন।",
-        loc3_title: "ব্যবসাভিত্তিক সেটিংস",
-        loc3_desc: "মুদ্রা, ব্যবসার সময়, ভূমিকা ও কাজের ধারা টেন্যান্ট এবং সংযুক্ত ব্যাক-অফিস অ্যাপ অনুযায়ী কনফিগার করা হয়।",
-        sec10_eyebrow: "সহজ ভাষায় নিরাপত্তা",
-        sec10_title: "নিয়ন্ত্রণ থাকুক আপনার হাতেই",
-        sec10_sub: "স্পষ্ট অনুমতি ও মানব পর্যালোচনা টিমকে AI ব্যবহার করতে সাহায্য করে, তবে ব্যবসায়িক সিদ্ধান্তের দায়িত্ব মানুষের কাছেই থাকে।",
-        sec10_arch_link: "সম্পূর্ণ টেকনিক্যাল আর্কিটেকচার দেখুন",
-        sec10_c1_title: "আপনার অনুমোদনের সীমা",
-        sec10_c1_desc: "কোন প্রস্তাবিত কাজ পর্যালোচনা দরকার তা ভূমিকা ও অনুমোদন নীতিমালা নির্ধারণ করে। নির্দিষ্ট কভারেজ কনফিগার করা ওয়ার্কফ্লোর ওপর নির্ভর করে।",
-        sec10_c2_title: "প্রতিটি কাজের রেকর্ড",
-        sec10_c2_desc: "প্ল্যাটফর্মে নিয়ন্ত্রিত কাজের জন্য স্বাক্ষরিত অনুমোদন ও রেকর্ড রাখার ব্যবস্থা রয়েছে। সংযুক্ত ওয়ার্কফ্লো অনুযায়ী অডিটের তথ্য ভিন্ন হতে পারে।",
-        sec10_c3_title: "প্রতিটি ব্যবসার তথ্য আলাদা রাখা হয়",
-        sec10_c3_desc: "MBOOT আলাদা টেন্যান্ট প্রসঙ্গ ধরে তৈরি। প্রতিটি প্রোডাকশন ডিপ্লয়মেন্টে আইসোলেশন ও অ্যাক্সেস কন্ট্রোল যাচাই করতে হবে।",
-        sec11_title: "হ্যালো, আমি কাজী।",
-        sec11_p1: "ব্যবসার তথ্য, কর্মীদের কাজ এবং AI সহায়তাকে একত্র করতে MBOOT তৈরি করেছি—যাতে ব্যবসা পরিচালনার গুরুত্বপূর্ণ সিদ্ধান্তের নিয়ন্ত্রণ আপনার হাতেই থাকে।",
-        sec11_p2: "MBOOT কর্মীদের উপলব্ধ ব্যবসায়িক তথ্য নিয়ে কাজ করতে সাহায্য করে এবং প্রস্তাবিত পরিবর্তন মানব পর্যালোচনার অধীনে রাখে। প্রতিটি পাইলটে ইন্টিগ্রেশন ও লাইভ ওয়ার্কফ্লো নির্ধারণ ও যাচাই করা হয়।",
-        sec11_stat1: "টাকার লেনদেনে মালিকের স্বাক্ষর",
-        sec11_stat2: "প্রতিষ্ঠাতা পাইলট ব্যাচ চলছে",
-        sec11_role: "প্রতিষ্ঠাতা, MBOOT · ঢাকা",
-        sec11_link: "সরাসরি কথা বলুন",
-        sec12_title: "একটি নির্দিষ্ট MBOOT পাইলট দিয়ে শুরু করুন",
-        sec12_sub: "ব্যবসার প্রয়োজন নির্ধারণ, প্রয়োজনীয় অ্যাপ সংযোগ এবং সীমিত কিছু ওয়ার্কফ্লো যাচাই করে তারপর পরিধি বাড়ানো হবে।",
-        faq_heading: "ব্যবসা মালিকদের সাধারণ প্রশ্ন",
-        faq1_q: "আজ কোন ফিচারগুলো ব্যবহারযোগ্য?",
-        faq1_a: "Command Center ও মূল agent সক্ষমতা তৈরি আছে। ডকুমেন্টেড পরিবেশে ERPNext ট্রাভেল রেকর্ড এবং পাবলিক তথ্যের পেজ রয়েছে। পাইলটের আগে ইন্টিগ্রেশন, টেন্যান্ট কনফিগারেশন ও লাইভ ওয়ার্কফ্লো যাচাই করতে হবে।",
-        faq2_q: "ওয়েবসাইট থেকেই কি গ্রাহক বুকিং ও পেমেন্ট করতে পারবেন?",
-        faq2_a: "সম্পূর্ণ অনলাইন প্রক্রিয়া এখনো সম্ভব নয়। বুকিং রুট অনুপস্থিত এবং প্রোডাকশন পেমেন্ট গেটওয়ে সংযুক্ত নয়। পেমেন্ট অ্যাডাপ্টারগুলো শুধু স্যান্ডবক্সে কাজ করে।",
-        faq3_q: "WhatsApp বা গ্রাহক ইনবক্স কি সংযুক্ত?",
-        faq3_a: "না। চ্যাট ও WhatsApp ইনবক্সের বাস্তব সেটআপ এখনো বাকি এবং WhatsApp সংযুক্ত নয়। চ্যানেলের ব্যবহার অ্যাকাউন্ট অ্যাক্সেস ও ইন্টিগ্রেশনের ওপর নির্ভর করে।",
-        faq4_q: "AI কি নিজে ব্যবসায়িক রেকর্ড পরিবর্তন করতে পারে?",
-        faq4_a: "Agent প্রস্তাবিত পরিবর্তন মানব পর্যালোচনার জন্য প্রস্তুত করে। ব্যবসায়িক রেকর্ডে Agent-এর পরিবর্তন অনুমোদিত ব্যক্তিকে অনুমোদন করতে হয়। নির্দিষ্ট নিয়ম কনফিগার করা ওয়ার্কফ্লোর ওপর নির্ভর করে।",
-        faq5_q: "মোবাইল, অফলাইন ও মার্কেটিং অটোমেশন কি প্রস্তুত?",
-        faq5_a: "না। ফিল্ড-ডিভাইস পেয়ারিং ও প্রোডাকশন বান্ডল সাইনিং বাকি, রিঅ্যাক্টিভ মার্কেটিং ওয়ার্কফ্লোর রানটাইম যাচাই হয়নি এবং সোশ্যাল পাবলিশিংয়ের জন্য অ্যাকাউন্ট অ্যাক্সেস দরকার। এগুলোকে প্রস্তুত প্রোডাকশন ফিচার হিসেবে ধরবেন না।",
-        sec3_statement_title: "একটি সংযুক্ত ব্যবসায়িক পরিবেশ।",
-        sec3_stat1: "ব্যবসার তথ্য ও দৈনন্দিন কাজের জন্য একটি কর্মক্ষেত্র",
-        sec3_stat2: "গুরুত্বপূর্ণ সিদ্ধান্ত অনুমোদিত ব্যক্তিরাই নেন",
-        sec2_sub: "গ্রাহকের কথোপকথন, সোশ্যাল মিডিয়া এবং ব্যবসায়িক সিস্টেমকে আরও সংযুক্ত কর্মপ্রবাহে আনুন।",
-        sec2_note: "উপলভ্য চ্যানেল ও ইন্টিগ্রেশন আপনার অ্যাকাউন্ট এবং সম্মত পাইলট পরিধি অনুযায়ী কনফিগার করা হবে।",
-        mod1_tag: "সমন্বিত সাপোর্ট কর্মক্ষেত্র",
-        mod2_tag: "ব্যবসায়িক কার্যক্রম",
-        mod3_tag: "সংযুক্ত অ্যাপ্লিকেশন",
-        mod4_tag: "রিটেইল কার্যপ্রবাহ",
-        mod7_tag: "মোবাইল সহচর অ্যাপ",
-        sec10_c1_title: "আপনার অনুমোদনের সীমা",
-        sec10_c1_desc: "ভূমিকা ও অনুমোদন নীতিমালা নির্ধারণ করে কোন প্রস্তাবিত কাজ পর্যালোচনা দরকার। নির্দিষ্ট কভারেজ কনফিগার করা ওয়ার্কফ্লোর ওপর নির্ভর করে।",
-        sec10_c2_title: "নিয়ন্ত্রিত কাজের রেকর্ড",
-        sec10_c2_desc: "প্ল্যাটফর্মে নিয়ন্ত্রিত কাজের জন্য স্বাক্ষরিত অনুমোদন ও রেকর্ড রাখার ব্যবস্থা রয়েছে। অডিটের তথ্য সংযুক্ত ওয়ার্কফ্লো অনুযায়ী ভিন্ন হতে পারে।",
-        sec10_c3_title: "প্রতিটি ব্যবসার নিজস্ব প্রেক্ষাপট",
-        sec10_c3_desc: "MBOOT আলাদা টেন্যান্ট প্রসঙ্গ ধরে তৈরি। প্রতিটি প্রোডাকশন ডিপ্লয়মেন্টে আইসোলেশন ও অ্যাক্সেস কন্ট্রোল যাচাই করতে হবে।",
-        sec10_c4_title: "সিদ্ধান্ত নেন মানুষ",
-        sec10_c4_desc: "সমর্থিত ব্যবসায়িক পরিবর্তন অনুমোদিত ব্যক্তির পর্যালোচনার জন্য উপস্থাপন করা হয়। অনুমোদনের প্রয়োজনীয়তা কাজ ও কনফিগার করা নীতির ওপর নির্ভর করে।",}
-    };
-
-    // Vertical-Specific Hero Scenarios
-    const verticalScenarios = {
-      cafe: {
-        badge: "Illustrative café staff workflow",
-        custName: "Example staff question",
-        custTime: "Illustrative preview · Not connected",
-        custMsg: "“Can you confirm the current menu information for this item?”",
-        botReply: "Example response: MBOOT can help staff work with business information available in the configured workspace.",
-        sourceDoc: "Example source: approved business information",
-        appTitle: "Review a proposed change",
-        appDesc: "An authorized person reviews proposed business changes before they are written to connected records.",
-        diffOld: "Current record",
-        diffNew: "Proposed update",
-        diffRecord: "Illustrative only · No live record",
-        receiptNote: "Illustrative interaction only — no live transaction or business record was created."
-      },
-      restaurant: {
-        badge: "Illustrative restaurant staff workflow",
-        custName: "Example staff question",
-        custTime: "Illustrative preview · Not connected",
-        custMsg: "“Where can I verify the current service and pricing information?”",
-        botReply: "Example response: staff can check the available source information before responding.",
-        sourceDoc: "Example source: configured business information",
-        appTitle: "Review a proposed update",
-        appDesc: "The approval process depends on the connected application and configured tenant policy.",
-        diffOld: "Existing information",
-        diffNew: "Proposed change",
-        diffRecord: "Illustrative only · No live record",
-        receiptNote: "Illustrative interaction only — no live transaction or business record was created."
-      },
-      travel: {
-        badge: "Illustrative travel staff workflow",
-        custName: "Example staff question",
-        custTime: "Illustrative preview · Not connected",
-        custMsg: "“Can you help me check the package and departure details?”",
-        botReply: "Example response: staff can use available travel records and verify details in the source application.",
-        sourceDoc: "Example source: travel business records",
-        appTitle: "Review a proposed booking update",
-        appDesc: "Booking and payment completion remain staff-managed; production payment integration is not ready.",
-        diffOld: "Existing booking data",
-        diffNew: "Proposed update",
-        diffRecord: "Illustrative only · No live booking",
-        receiptNote: "Illustrative interaction only — no live booking, payment or voucher was created."
-      },
-      retail: {
-        badge: "Illustrative retail staff workflow",
-        custName: "Example staff question",
-        custTime: "Illustrative preview · Not connected",
-        custMsg: "“Where can I check the current product and return information?”",
-        botReply: "Example response: staff can review the available business information and handle the request.",
-        sourceDoc: "Example source: configured business information",
-        appTitle: "Review a proposed record change",
-        appDesc: "Any supported agent write remains subject to the configured human approval process.",
-        diffOld: "Existing record",
-        diffNew: "Proposed update",
-        diffRecord: "Illustrative only · No live record",
-        receiptNote: "Illustrative interaction only — no live transaction or business record was created."
-      }
-    };
-
-    // 6-Step Journey Data per Vertical
-    const journeyData = {
-      cafe: [
-        { step: "1. Business context", title: "Provide information", desc: "The business shares approved menus, policies or service information during setup." },
-        { step: "2. Staff request", title: "Ask the assistant", desc: "A staff member asks a question using the available business context." },
-        { step: "3. Review sources", title: "Check the answer", desc: "The team reviews the information and confirms whether it answers the request." },
-        { step: "4. Prepare a change", title: "Draft for review", desc: "Where supported, the assistant can prepare a proposed change for an authorized person." },
-        { step: "5. Human decision", title: "Approve or reject", desc: "The authorized staff member decides whether the proposed action should proceed." },
-        { step: "6. Record outcome", title: "Keep the team informed", desc: "The team checks the connected business record and completes any remaining manual steps." }
-      ],
-      restaurant: [
-        { step: "1. Business context", title: "Share service details", desc: "Add the approved service, menu and operating information relevant to the tenant." },
-        { step: "2. Staff request", title: "Ask the assistant", desc: "Staff use the Command Center to ask questions about available business information." },
-        { step: "3. Review sources", title: "Verify the details", desc: "Staff check the source information before responding to a customer." },
-        { step: "4. Prepare a change", title: "Stage a proposal", desc: "Supported agent actions are prepared for review rather than applied automatically." },
-        { step: "5. Human decision", title: "Keep approval in hand", desc: "An authorized person reviews and approves or rejects the proposed change." },
-        { step: "6. Record outcome", title: "Confirm the result", desc: "Staff verify the result in the connected application. Channel and POS setup are deployment-specific." }
-      ],
-      travel: [
-        { step: "1. Business context", title: "Add travel records", desc: "The travel application contains package, departure and booking records." },
-        { step: "2. Staff request", title: "Ask about a booking", desc: "Staff use the assistant to work with information available in connected business systems." },
-        { step: "3. Review sources", title: "Check the details", desc: "Staff verify package, departure and booking information in the source application." },
-        { step: "4. Prepare a change", title: "Prepare a proposal", desc: "Where supported, a proposed update is staged for an authorized staff member." },
-        { step: "5. Human decision", title: "Approve or reject", desc: "Business changes remain subject to the configured human approval process." },
-        { step: "6. Record outcome", title: "Complete staff steps", desc: "Staff verify the booking record and handle payment or customer follow-up separately." }
-      ]
-    };
-
-    function setLanguage(lang) {
-      currentLang = lang;
-      const btnEn = document.getElementById('btn-lang-en');
-      const btnBn = document.getElementById('btn-lang-bn');
-
-      if (lang === 'en') {
-        btnEn.className = "px-2.5 py-1 rounded-full bg-white text-ink shadow-xs transition-all";
-        btnBn.className = "px-2.5 py-1 rounded-full text-muted hover:text-ink transition-all";
-      } else {
-        btnBn.className = "px-2.5 py-1 rounded-full bg-white text-ink shadow-xs transition-all";
-        btnEn.className = "px-2.5 py-1 rounded-full text-muted hover:text-ink transition-all";
-      }
-      btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
-      btnBn.setAttribute('aria-pressed', lang === 'bn' ? 'true' : 'false');
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang] && i18n[lang][key]) {
-          el.textContent = i18n[lang][key];
-        }
-      });
-    }
-
-    function selectVertical(v) {
-      currentVertical = v;
-      const data = verticalScenarios[v];
-
-      document.querySelectorAll('.hero-v-tab').forEach(btn => {
-        btn.className = "hero-v-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-stone-300 hover:text-white transition-all";
-        btn.setAttribute('aria-pressed', 'false');
-      });
-      const activeHeroTab = document.getElementById(`hero-tab-${v}`);
-      activeHeroTab.className = "hero-v-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-ink shadow-xs transition-all";
-      activeHeroTab.setAttribute('aria-pressed', 'true');
-
-      document.getElementById('hero-scenario-badge').textContent = data.badge;
-      document.getElementById('hero-cust-name').textContent = data.custName;
-      document.getElementById('hero-cust-time').textContent = data.custTime;
-      document.getElementById('hero-cust-msg').textContent = data.custMsg;
-      document.getElementById('hero-bot-reply').textContent = data.botReply;
-      document.getElementById('hero-source-doc').textContent = data.sourceDoc;
-      document.getElementById('hero-approval-title').textContent = data.appTitle;
-      document.getElementById('hero-approval-desc').textContent = data.appDesc;
-      document.getElementById('hero-diff-old').textContent = data.diffOld;
-      document.getElementById('hero-diff-new').textContent = data.diffNew;
-      document.getElementById('hero-diff-record').textContent = data.diffRecord;
-      document.getElementById('hero-receipt-note').textContent = data.receiptNote;
-
-      resetHeroApproval();
-
-      if (journeyData[v]) {
-        selectJourneyVertical(v);
-      }
-    }
-
-    function signHeroApproval() {
-      if (heroApproved) return;
-      heroApproved = true;
-
-      const seal = document.getElementById('hero-agent-seal');
-      const dot = document.getElementById('hero-seal-dot');
-      const check = document.getElementById('hero-seal-check');
-      const statusText = document.getElementById('hero-ring-status');
-
-      seal.classList.add('signed');
-      dot.classList.add('hidden');
-      check.classList.remove('hidden');
-
-      statusText.textContent = "Example reviewed";
-      statusText.className = "mt-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 text-center";
-
-      const badge = document.getElementById('hero-approval-badge');
-      badge.textContent = "Example reviewed";
-      badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold";
-
-      document.getElementById('hero-sign-btn').classList.add('hidden');
-      const receiptBox = document.getElementById('hero-receipt-box');
-      receiptBox.classList.remove('hidden');
-
-      const now = new Date();
-      document.getElementById('hero-receipt-time').textContent = now.toTimeString().slice(0, 8);
-    }
-
-    function resetHeroApproval() {
-      heroApproved = false;
-      const seal = document.getElementById('hero-agent-seal');
-      const dot = document.getElementById('hero-seal-dot');
-      const check = document.getElementById('hero-seal-check');
-      const statusText = document.getElementById('hero-ring-status');
-
-      seal.classList.remove('signed');
-      dot.classList.remove('hidden');
-      check.classList.add('hidden');
-
-      statusText.textContent = "Example · Awaiting review";
-      statusText.className = "mt-2.5 text-[11px] font-bold uppercase tracking-wider text-terracotta text-center";
-
-      const badge = document.getElementById('hero-approval-badge');
-      badge.textContent = "Illustrative review";
-      badge.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold";
-
-      document.getElementById('hero-sign-btn').classList.remove('hidden');
-      document.getElementById('hero-receipt-box').classList.add('hidden');
-    }
-
-    function selectJourneyVertical(v) {
-      document.querySelectorAll('.j-v-tab').forEach(btn => {
-        btn.className = "j-v-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-muted hover:text-ink transition-all flex items-center gap-1.5";
-      });
-      const activeBtn = document.getElementById(`j-tab-${v}`);
-      if (activeBtn) {
-        activeBtn.className = "j-v-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-charcoal text-white transition-all flex items-center gap-1.5";
-      }
-
-      const container = document.getElementById('journey-steps-container');
-      const steps = journeyData[v] || journeyData.cafe;
-
-      const stageIcons = ["book-open", "message-circle", "file-search", "clipboard-list", "shield-check", "check-check"];
-      container.innerHTML = `
-        <svg class="journey-connectors" viewBox="0 0 1000 820" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <marker id="journey-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6" fill="none" stroke="#B77A4D" stroke-width="1.1"/>
-            </marker>
-          </defs>
-          <path d="M430 112 C485 112 515 148 570 148" />
-          <path d="M785 250 C785 285 785 315 785 350" />
-          <path d="M570 465 C515 465 485 500 430 500" />
-          <path d="M215 600 C215 635 215 665 215 700" />
-          <path d="M430 760 C485 760 515 785 570 785" />
-        </svg>
-        <div class="journey-stage journey-stage-1">
-          <span class="journey-stage-number">01</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[0]}"></i></span>
-          <span class="journey-stage-kicker">${steps[0].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[0].title}</h3>
-          <p>${steps[0].desc}</p>
-        </div>
-        <div class="journey-stage journey-stage-2">
-          <span class="journey-stage-number">02</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[1]}"></i></span>
-          <span class="journey-stage-kicker">${steps[1].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[1].title}</h3>
-          <p>${steps[1].desc}</p>
-        </div>
-        <div class="journey-stage journey-stage-3">
-          <span class="journey-stage-number">03</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[2]}"></i></span>
-          <span class="journey-stage-kicker">${steps[2].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[2].title}</h3>
-          <p>${steps[2].desc}</p>
-        </div>
-        <div class="journey-stage journey-stage-4">
-          <span class="journey-stage-number">04</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[3]}"></i></span>
-          <span class="journey-stage-kicker">${steps[3].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[3].title}</h3>
-          <p>${steps[3].desc}</p>
-        </div>
-        <div class="journey-stage journey-stage-5 ${'journey-stage-review'}">
-          <span class="journey-stage-number">05</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[4]}"></i></span>
-          <span class="journey-stage-kicker">${steps[4].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[4].title}</h3>
-          <p>${steps[4].desc}</p>
-          <span class="journey-stage-foot">Human approval checkpoint</span>
-        </div>
-        <div class="journey-stage journey-stage-6">
-          <span class="journey-stage-number">06</span>
-          <span class="journey-stage-icon"><i data-lucide="${stageIcons[5]}"></i></span>
-          <span class="journey-stage-kicker">${steps[5].step.replace(/^\\d+\\.\\s*/, '')}</span>
-          <h3>${steps[5].title}</h3>
-          <p>${steps[5].desc}</p>
-        </div>
-      `;
-      refreshIcons();
-    }
-
-    // Section 7: ConflictCard Resolution Demo
-    function resolveConflict(choice) {
-      const optA = document.getElementById('conflict-opt-a');
-      const optB = document.getElementById('conflict-opt-b');
-
-      if (choice === 'A') {
-        optA.className = "p-3 rounded-xl border-2 border-terracotta bg-terracottaLight/40 text-left transition-all";
-        optB.className = "p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition-all";
-        optA.setAttribute('aria-pressed', 'true');
-        optB.setAttribute('aria-pressed', 'false');
-      } else {
-        optB.className = "p-3 rounded-xl border-2 border-terracotta bg-terracottaLight/40 text-left transition-all";
-        optA.className = "p-3 rounded-xl border border-stone-200 hover:border-stone-400 text-left transition-all";
-        optB.setAttribute('aria-pressed', 'true');
-        optA.setAttribute('aria-pressed', 'false');
-      }
-    }
-
-    // FAQ Accordion
-    function toggleFaq(id) {
-      const ans = document.getElementById(`faq-ans-${id}`);
-      const icon = document.getElementById(`faq-icon-${id}`);
-      const isHidden = ans.classList.contains('hidden');
-
-      if (isHidden) {
-        ans.classList.remove('hidden');
-        icon.style.transform = 'rotate(45deg)';
-      } else {
-        ans.classList.add('hidden');
-        icon.style.transform = 'rotate(0deg)';
-      }
-    }
-
-    // Modal Controls
-    function openModal(type) {
-      const modal = document.getElementById('app-modal');
-      const bookingView = document.getElementById('modal-booking-view');
-      const demoView = document.getElementById('modal-demo-view');
-      const successBox = document.getElementById('booking-success');
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      successBox.classList.add('hidden');
-
-      if (type === 'demo') {
-        bookingView.classList.add('hidden');
-        demoView.classList.remove('hidden');
-      } else {
-        demoView.classList.add('hidden');
-        bookingView.classList.remove('hidden');
-      }
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('app-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function submitBooking(e) {
-      e.preventDefault();
-      document.getElementById('booking-success').classList.remove('hidden');
-    }
-
-    document.getElementById('app-modal').addEventListener('click', function(e) {
-      if (e.target === this) {
-        closeModal();
+      if (photoEl) {
+        photoEl.classList.toggle('is-visible', active);
       }
     });
 
-    // Initialize default journey timeline, feature inventory and English copy
-    setLanguage('en');
-    selectJourneyVertical('cafe');
+    const previewTitle = document.getElementById('approach-preview-title');
+    const previewTag = document.getElementById('approach-preview-tag');
+    const meta = approachMetaKeys[index];
+    if (meta && i18n[currentLang]) {
+      if (previewTitle && i18n[currentLang][meta.titleKey]) {
+        previewTitle.textContent = i18n[currentLang][meta.titleKey];
+        previewTitle.setAttribute('data-i18n', meta.titleKey);
+      }
+      if (previewTag && i18n[currentLang][meta.tagKey]) {
+        previewTag.textContent = i18n[currentLang][meta.tagKey];
+        previewTag.setAttribute('data-i18n', meta.tagKey);
+      }
+    }
+  }
+
+  // Complete Capability details A-F organized into chapters (distinct local imagery per card)
+  const featureChapters = [
+    {
+      group: 'platform',
+      title: 'Chapter 01: Platform foundation, governance & staff workspace',
+      meta: 'Areas A, B and C'
+    },
+    {
+      group: 'office',
+      title: 'Chapter 02: Business knowledge, operations & web presence',
+      meta: 'Areas D, E and F'
+    }
+  ];
+
+  const featureCategories = [
+    {
+      code: 'A',
+      group: 'platform',
+      eyebrow: 'Foundation',
+      shortTitle: 'MBOOT Platform',
+      title: 'MBOOT Platform: Shared foundation',
+      subtitle: 'Business workspaces, tenant context and enabled applications',
+      photo: '/figure/journey/travel-2.jpg',
+      items: [
+        { name: 'Business-specific workspaces', desc: 'Each organization runs in its own isolated tenant context with its own business information, users, and enabled applications.' },
+        { name: 'Shared platform services', desc: 'A unified platform brings the Command Center, AI orchestration, and connected business applications into one workspace.' },
+        { name: 'Tenant configuration', desc: 'Branding, roles, policies, and application access are tailored around how your business operates.' },
+        { name: 'Connected applications', desc: 'ERPNext and external business applications retain their own identities while integrating directly into your tenant workspace.' }
+      ]
+    },
+    {
+      code: 'B',
+      group: 'platform',
+      eyebrow: 'Governance',
+      shortTitle: 'Trust & approvals',
+      title: 'Trust, permissions and approvals',
+      subtitle: 'Policy checks, role-based access and human-reviewed actions',
+      photo: '/figure/security-permissions.jpg',
+      items: [
+        { name: 'Role-based permissions', desc: "Every team member's access is governed by their assigned role and workspace permission policies." },
+        { name: 'Human approval for agent changes', desc: 'MBOOT prepares proposed business updates and holds consequential writes for an authorized person to approve.' },
+        { name: 'Policy and safety checks', desc: 'MBOOT Core enforces policy checks, prompt-injection scanning, private-data redaction, and deny-by-default tool access.' },
+        { name: 'Signed approvals', desc: 'Signed approval records maintain a verifiable audit trail of every authorized business decision.' }
+      ]
+    },
+    {
+      code: 'C',
+      group: 'platform',
+      eyebrow: 'Workspace',
+      shortTitle: 'Command Center',
+      title: 'MBOOT Command Center',
+      subtitle: 'A central workspace for staff, agent access and approvals',
+      photo: '/figure/journey/cafe-5.jpg',
+      items: [
+        { name: 'Central workspace', desc: 'A browser-based command hub brings tenant navigation, connected applications, and daily staff tools together.' },
+        { name: 'Approvals queue', desc: 'Managers and owners review, approve, or reject staged operational actions in one clear view.' },
+        { name: 'AI assistant for staff', desc: 'The MBOOT Agent helps staff search records, answer questions, and prepare updates from your live business context.' },
+        { name: 'Voice and Desk entry points', desc: 'Built-in Call-now voice and Desk support channels keep team communication and customer requests in one place.' }
+      ]
+    },
+    {
+      code: 'D',
+      group: 'office',
+      eyebrow: 'Knowledge',
+      shortTitle: 'Business knowledge',
+      title: 'Business information and knowledge',
+      subtitle: 'Use approved business context to support staff answers',
+      photo: '/figure/journey/retail-2.jpg',
+      items: [
+        { name: 'Business context', desc: 'MBOOT uses your menus, price lists, policies, and connected records so staff get accurate answers immediately.' },
+        { name: 'Knowledge search', desc: 'Built-in vector retrieval searches your approved business documents and surfaces the exact source reference.' },
+        { name: 'Grounded responses', desc: 'Every reply stays anchored to your verified records, handing edge cases directly to staff rather than guessing.' }
+      ]
+    },
+    {
+      code: 'E',
+      group: 'office',
+      eyebrow: 'Operations',
+      shortTitle: 'Business operations',
+      title: 'Business operations: ERPNext and travel workflows',
+      subtitle: 'Business records, travel packages, departures and bookings',
+      photo: '/figure/journey/restaurant-4.jpg',
+      items: [
+        { name: 'ERPNext back office', desc: 'Manage accounting, inventory, sales orders, and business records directly through your connected ERPNext apps.' },
+        { name: 'Travel operations', desc: 'Run travel packages, departures, deterministic quotes, booking records, and supporting travel documents in one place.' },
+        { name: 'Human-reviewed updates', desc: 'Every agent-prepared change to financial or operational records passes through your approval gate before posting.' },
+        { name: 'Unified counter & POS', desc: 'Coordinate daily orders, receipts, and shift reconciliation alongside your back-office inventory and books.' }
+      ]
+    },
+    {
+      code: 'F',
+      group: 'office',
+      eyebrow: 'Web presence',
+      shortTitle: 'Business website',
+      title: 'Public business website',
+      subtitle: 'Present your services, offers and business information online',
+      photo: '/figure/journey/retail-1.jpg',
+      items: [
+        { name: 'Public information pages', desc: 'Showcase your services, seasonal offers, contact details, and help resources directly to customers online.' },
+        { name: 'Tenant-specific content', desc: 'Keep your public pages aligned with your workspace branding, offerings, and operating details.' },
+        { name: 'Direct enquiry handoff', desc: 'Route customer enquiries from your website straight into your team workspace with full business context.' }
+      ]
+    }
+  ];
+
+  function renderCapabilityCard(cat, q) {
+    const matchingItems = q
+      ? cat.items.filter(
+          (it) =>
+            it.name.toLowerCase().includes(q) ||
+            it.desc.toLowerCase().includes(q) ||
+            cat.title.toLowerCase().includes(q)
+        )
+      : cat.items;
+    const isExpanded = q.length > 0 || allCardsExpanded;
+    const expandedClass = isExpanded ? 'is-expanded' : '';
+    const cueLabel = isExpanded ? 'Hide details' : 'Explore details';
+
+    return `
+      <article id="feature-card-${cat.code}" class="capability-card ${expandedClass}">
+        <button
+          type="button"
+          class="capability-card__trigger"
+          onclick="toggleCardFlip('${cat.code}')"
+          aria-expanded="${isExpanded ? 'true' : 'false'}"
+          aria-controls="feature-details-${cat.code}"
+        >
+          <span class="capability-card__media">
+            <img src="${cat.photo}" alt="" loading="lazy" decoding="async" />
+          </span>
+
+          <span class="capability-card__body">
+            <span class="capability-card-top">
+              <span class="capability-category">Area ${cat.code} &mdash; ${cat.eyebrow}</span>
+              <span class="capability-card-open">
+                <span class="capability-card-open-label">${cueLabel}</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </span>
+            </span>
+
+            <span class="capability-card__stage">
+              <span class="capability-card__head-group">
+                <span class="capability-card-title">${cat.shortTitle}</span>
+                <span class="capability-card-subtitle">${cat.subtitle}</span>
+              </span>
+
+              <span id="feature-details-${cat.code}" class="capability-card__drawer">
+                <span class="capability-card__drawer-inner">
+                  <ul class="capability-detail-list">
+                    ${matchingItems.map((item) => `<li><strong>${item.name}.</strong> ${item.desc}</li>`).join('')}
+                  </ul>
+                </span>
+              </span>
+            </span>
+          </span>
+        </button>
+      </article>
+    `;
+  }
+
+  function renderFeaturesInventory() {
+    const grid = document.getElementById('features-inventory-grid');
+    const emptyState = document.getElementById('features-empty-state');
+    if (!grid || !emptyState) return;
+    const q = featureSearchQuery.trim().toLowerCase();
+
+    const filtered = featureCategories.filter((cat) => {
+      const matchesGroup = activeFeatureGroup === 'all' || cat.group === activeFeatureGroup;
+      if (!matchesGroup) return false;
+      if (!q) return true;
+      const inTitle =
+        cat.title.toLowerCase().includes(q) ||
+        cat.shortTitle.toLowerCase().includes(q) ||
+        cat.code.toLowerCase() === q;
+      const inItems = cat.items.some(
+        (it) => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)
+      );
+      return inTitle || inItems;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      emptyState.classList.remove('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+
+    const chaptersHtml = featureChapters
+      .map((chapter) => {
+        const chapterItems = filtered.filter((cat) => cat.group === chapter.group);
+        if (chapterItems.length === 0) return '';
+        return `
+          <div class="capability-chapter">
+            <div class="capability-chapter__head">
+              <h3 class="capability-chapter__title">${chapter.title}</h3>
+              <span class="capability-chapter__meta">${chapter.meta}</span>
+            </div>
+            <div class="capability-chapter__list">
+              ${chapterItems.map((cat) => renderCapabilityCard(cat, q)).join('')}
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    grid.innerHTML = chaptersHtml;
+    refreshIcons();
+  }
+
+  function setCardExpanded(card, expanded) {
+    if (!card) return;
+    card.classList.toggle('is-expanded', expanded);
+    const trigger = card.querySelector('.capability-card__trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const label = card.querySelector('.capability-card-open-label');
+    if (label) label.textContent = expanded ? 'Hide details' : 'Explore details';
+  }
+
+  function toggleCardFlip(code) {
+    const card = document.getElementById(`feature-card-${code}`);
+    if (!card) return;
+    const nextExpanded = !card.classList.contains('is-expanded');
+    setCardExpanded(card, nextExpanded);
+
+    const cards = [...document.querySelectorAll('.capability-card')];
+    const allOpen = cards.length > 0 && cards.every((c) => c.classList.contains('is-expanded'));
+    allCardsExpanded = allOpen;
+    const btn = document.getElementById('btn-flip-all');
+    if (btn) btn.textContent = allCardsExpanded ? 'Collapse all' : 'Expand all';
+  }
+
+  function toggleFlipAllCards() {
+    allCardsExpanded = !allCardsExpanded;
+    const btn = document.getElementById('btn-flip-all');
+    if (btn) btn.textContent = allCardsExpanded ? 'Collapse all' : 'Expand all';
+    document.querySelectorAll('.capability-card').forEach((card) => {
+      setCardExpanded(card, allCardsExpanded);
+    });
+  }
+
+  function jumpToFeatureCard(code) {
+    filterFeatures('all');
+    setTimeout(() => {
+      const card = document.getElementById(`feature-card-${code}`);
+      if (card) {
+        setCardExpanded(card, true);
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 60);
+  }
+
+  function filterFeatures(group) {
+    activeFeatureGroup = group;
+    document.querySelectorAll('.f-pill').forEach((btn) => {
+      const active = btn.getAttribute('data-group') === group;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     renderFeaturesInventory();
+  }
 
-    // Smooth Down-to-Up Scroll Reveal & Gentle Image Parallax in Hero
-    (function initHeroScrollAnimation() {
-      const revealEls = document.querySelectorAll('.hero-scroll-reveal');
-      const heroSection = document.getElementById('hero-section');
-      const heroCopyBlock = document.getElementById('hero-copy-block');
-      const heroBgPhoto = document.getElementById('hero-bg-photo');
-      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function searchFeatures(val) {
+    featureSearchQuery = val;
+    renderFeaturesInventory();
+  }
 
-      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('js-animate');
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry, index) => {
-            if (entry.isIntersecting) {
-              setTimeout(() => {
-                entry.target.classList.add('is-visible');
-              }, index * 120);
-            }
-          });
-        }, { threshold: 0.05 });
+  function resetFeatureFilters() {
+    featureSearchQuery = '';
+    allCardsExpanded = false;
+    const expandBtn = document.getElementById('btn-flip-all');
+    if (expandBtn) expandBtn.textContent = 'Expand all';
+    const searchInput = document.getElementById('feature-search-input');
+    if (searchInput) searchInput.value = '';
+    filterFeatures('all');
+  }
 
-        revealEls.forEach((el) => observer.observe(el));
+  // Complete, consistent English & Bangla dictionary
+  const i18n = {
+    en: {
+      nav_tagline: 'Business operating environment',
+      nav_overview: 'Overview',
+      nav_menu: 'Menu',
+      nav_all_features: 'Explore capabilities',
+      nav_how: 'How it works',
+      nav_verticals: 'Verticals',
+      nav_pilot_faq: 'Pilot & FAQ',
+      cta_primary: 'Book a free setup call',
+      cta_secondary: 'Watch the 2-minute demo',
+      hero_pill: 'Now onboarding our first 10 founding businesses',
+      hero_title_1: 'Your business,',
+      hero_title_2: 'booted.',
+      hero_sub: 'A business workspace with AI assistance grounded in your records. Your team stays in control of every important decision.',
+      hero_desk_request: 'Desk request',
+      hero_statusbar_core: 'MBOOT Core: context retrieval, policy check, owner approval gate',
+      hero_statusbar_mode: 'Interactive workspace preview',
+      v_cafe: 'Cafés',
+      v_cafe_single: 'Café',
+      v_restaurant: 'Restaurants',
+      v_restaurant_single: 'Restaurant',
+      v_travel: 'Travel',
+      v_retail: 'Retail',
+      hero_replay: 'Replay',
+      hero_cited: 'Source',
+      hero_diff_before: 'Before',
+      hero_diff_proposed: 'Proposed',
+      hero_diff_record_label: 'Record',
+      hero_status_awaiting: 'Awaiting approval',
+      hero_status_reviewed: 'Signed & approved',
+      hero_badge_review: 'Pending sign-off',
+      card_approval_label: 'Owner Approval',
+      btn_tap_sign: 'Tap to Sign & Approve',
+      receipt_signed: 'Signed & Approved',
+      sec2_title: 'Connect your business channels',
+      sec2_sub: 'Bring customer conversations, social touchpoints and business systems into a single connected workflow.',
+      sec2_group_channels: 'Customer channels',
+      sec2_group_backoffice: 'Connected back office',
+      sec2_note: 'Your business channels and ERPNext accounts connect directly into MBOOT while retaining their own identities and access controls.',
+      int_website: 'Your website',
+      sec3_title: 'Your business tools should work together',
+      sec3_statement_title: 'One connected business environment.',
+      sec3_body: 'Businesses often rely on separate systems for customer conversations, documents, records and daily operations. MBOOT brings business information, AI assistance, staff workflows and connected applications into one workspace, helping teams work with better context and less fragmentation.',
+      sec3_stat1: 'Workspace for business information and daily work',
+      sec3_stat2: 'Important decisions stay with authorized people',
+      connected_photo_caption: 'Business information, people and daily work in one view',
+      sec3_one_label: 'One',
+      sec3_people_label: 'People',
+      sec4_title: 'How MBOOT works alongside your team',
+      sec4_sub: 'MBOOT connects your business records with AI preparation and daily operations, keeping every consequential decision under human review.',
+      trust1_title: 'Understand the business',
+      trust1_desc: 'MBOOT retrieves relevant information from your business knowledge sources and connected applications so staff can review the exact source behind every response.',
+      trust1_tag: 'Business context',
+      trust2_title: 'Prepare the work',
+      trust2_desc: 'The assistant drafts customer replies, quotes, and business record updates for your team to review before anything is finalized.',
+      trust2_tag: 'Prepared actions',
+      trust3_title: 'Keep people in control',
+      trust3_desc: 'Role permissions and signed approval steps ensure sensitive or business-changing operations remain strictly under authorized human sign-off.',
+      trust3_tag: 'Human oversight',
+      sec5_title: 'From business context to reviewed action',
+      sec5_sub: 'Follow how one request moves from counter context and AI preparation to signed human approval and updated business records.',
+      journey_choose_example: 'Choose a business workflow',
+      journey_human_checkpoint: 'Human approval checkpoint',
+      sec6_title: 'One workspace for essential work',
+      sec6_sub: 'MBOOT brings your core workspace, AI orchestration, and connected business applications together in one environment.',
+      architecture_platform_label: 'MBOOT Platform',
+      architecture_title: 'MBOOT Platform: a multi-tenant business environment',
+      architecture_copy: 'Separate business workspaces share platform services while keeping their own context, users, roles, permissions and configuration.',
+      architecture_tenant_step: 'Business context',
+      architecture_tenant_name: 'Tenant workspaces',
+      architecture_tenant_desc: 'Business information, people, roles, permissions and settings for each organization, isolated inside its own tenant context.',
+      arch_tenant_inara: 'Travel packages, departures, staff roles',
+      arch_tenant_munchies: 'Menus, shift pricing, outlet approvals',
+      architecture_core_step: 'Central orchestration & policy layer',
+      architecture_core_desc: 'Internal intelligence and orchestration engine handling memory, retrieval, policy, permissions and integration services.',
+      arch_pill_memory: 'Memory & context',
+      arch_pill_retrieval: 'Knowledge retrieval',
+      arch_pill_policy: 'Policy & permissions',
+      arch_pill_approval: 'Human approval gate',
+      arch_pill_integrations: 'Integration services',
+      architecture_surface_step: 'Staff experience',
+      architecture_command_desc: 'Browser-based workspace for staff, business context, AI assistance, and approval review.',
+      architecture_mobile_desc: 'Mobile companion extending daily workspace access and approvals to your phone.',
+      architecture_systems_label: 'Connected external systems',
+      arch_erp_sub: 'Back-office records, accounting, stock & POS',
+      architecture_systems_copy: 'Back-office records inform staff work and receive authorized updates directly from your approved MBOOT workflows.',
+      architecture_external_note: 'External applications keep their own product identities and account ownership inside your workspace.',
+      modules_layer2_title: 'Capabilities and workspace scope',
+      modules_layer2_sub: 'Enable the modules your team needs today and expand cleanly as your business grows.',
+      modules_group_core: 'Core workspace & operations',
+      modules_group_extensions: 'Companion, web & connected channels',
+      mod1_tag: 'Shared support workspace',
+      mod1_title: 'Customer conversations',
+      mod1_desc: 'Bring customer enquiries and staff conversations into one shared Desk workspace with full context from your business records.',
+      mod2_tag: 'Business operations',
+      mod2_title: 'Business records & travel',
+      mod2_desc: 'Manage orders, travel packages, departures, quotes, and booking records through ERPNext-connected workflows.',
+      mod3_tag: 'Connected application',
+      mod3_title: 'Accounting & inventory',
+      mod3_desc: 'Keep accounting, stock levels, and invoices aligned with ERPNext inside your daily MBOOT business environment.',
+      mod4_tag: 'Retail workflows',
+      mod4_title: 'Point of sale (POS)',
+      mod4_desc: 'Run counter orders, receipts, and daily shift reconciliation connected directly to your back-office inventory and books.',
+      mod5_tag: 'Public presence',
+      mod5_title: 'Business website',
+      mod5_desc: 'Present your services, offers, contact details, and help pages online directly from your tenant workspace.',
+      mod6_tag: 'Connected channel',
+      mod6_title: 'Social publishing',
+      mod6_desc: 'Connect TryPost with your business accounts to coordinate announcements and social updates from your workspace.',
+      mod7_tag: 'Mobile companion',
+      mod7_title: 'MBOOT Mobile',
+      mod7_desc: 'Stay connected on the go with mobile access to staff updates, business context, and owner approvals.',
+      sec7_title: 'Start with your business information',
+      sec7_sub: 'Share a menu, price list or policy. Together, we organize your source of truth and configure your workspace around how you operate.',
+      sec7_step1_title: 'Share what you use',
+      sec7_step1_desc: 'Menu, price list or policy',
+      sec7_step2_title: 'Review it together',
+      sec7_step2_desc: 'Agree on the source of truth',
+      sec7_step3_title: 'Launch your workspace',
+      sec7_step3_desc: 'Go live with verified records',
+      sec7_demo_business: 'North End Café, Menu',
+      sec7_demo_flag: 'Price differs',
+      sec7_flag_confirmed: 'Source confirmed',
+      sec7_demo_prompt: 'Choose the source of truth for your workspace:',
+      sec7_demo_source_a: 'Approved menu',
+      sec7_demo_source_b: 'Onboarding notes',
+      sec7_resolved_a: 'Confirmed: MBOOT Core will cite Approved menu (BDT 320) across staff replies and POS.',
+      sec7_resolved_b: 'Confirmed: MBOOT Core will cite Onboarding notes (BDT 300) across staff replies and POS.',
+      setup_example_qualifier: 'Your team confirms the authoritative price and policy before MBOOT uses it across daily workflows.',
+      sec9_title: 'Configured around your business',
+      sec9_sub: 'Bangla and English, local currency, shift-based business hours, reconciliation and customer communication channels shaped around how you operate.',
+      local_photo_caption: 'Configured around the way each business works',
+      loc1_title: 'Bangla & English experience',
+      loc1_desc: 'Work naturally across Bangla, English, and everyday bilingual team conversations throughout your workspace.',
+      loc2_title: 'Customer communication channels',
+      loc2_desc: 'Connect your WhatsApp, Messenger, and web enquiries into one organized inbox with direct handoff to your team.',
+      loc3_title: 'Local currency, business hours & reconciliation',
+      loc3_desc: 'Configured for BDT (৳) or your local currency, shift-based business hours, and opening/closing cash drawer reconciliation.',
+      sec10_title: 'You stay in control',
+      sec10_sub: 'Clear permissions and human review help your team use AI assistance while keeping full responsibility for business decisions.',
+      sec10_arch_link: 'Review permissions & governance',
+      security_photo_caption: 'Important business decisions remain with authorized people',
+      sec10_c1_title: 'Your approval limits',
+      sec10_c1_desc: 'Role permissions and approval policies govern which actions staff can run directly and which require manager or owner sign-off.',
+      sec10_c2_title: 'A record of governed actions',
+      sec10_c2_desc: 'Signed approvals and activity logs keep a clear, traceable record of every reviewed change across your workspace.',
+      sec10_c3_title: 'Each business has its own context',
+      sec10_c3_desc: 'Every business operates inside its own isolated tenant context with dedicated data, users, roles, and access boundaries.',
+      sec10_c4_title: 'People make the decision',
+      sec10_c4_desc: 'Proposed business changes are staged clearly for an authorized person to review, approve, or reject before they take effect.',
+      sec11_title: 'Hi, I’m Quazi.',
+      sec11_p1: 'I built MBOOT to bring business information, staff workflows and AI assistance together without taking important decisions away from the people running the business.',
+      sec11_p2: 'MBOOT helps your team work from verified business records while keeping every consequential change subject to your sign-off.',
+      sec11_commit1_title: 'Owner sign-off',
+      sec11_stat1: 'Every financial or record-changing update passes through authorized review',
+      founder_pilot_count: '10 founding businesses',
+      sec11_stat2: 'Hands-on onboarding cohort configured directly around your records',
+      sec11_role: 'Founder, MBOOT, Dhaka',
+      sec11_link: 'Talk directly with me',
+      faq_pilot_label: 'Founding onboarding, limited to 10 businesses',
+      sec12_title: 'Launch your MBOOT workspace',
+      sec12_sub: 'We configure your workspace hands-on using your menus, price lists, policies, and connected business applications.',
+      faq_heading: 'Common questions from owners',
+      faq1_q: 'How do we start, and can we enable only the modules we need?',
+      faq1_a: 'Yes. MBOOT is modular by design. You can begin with the Command Center, business knowledge, and ERPNext workflows your team uses every day, then add additional channels and modules whenever you are ready.',
+      faq2_q: 'Can the AI change business records or issue refunds by itself?',
+      faq2_a: 'No. MBOOT Core prepares proposed replies and record changes, then holds sensitive updates in your Approvals queue until an authorized person signs off.',
+      faq3_q: 'Does MBOOT support Bangla, English, and local currency?',
+      faq3_a: 'Yes. Your workspace supports Bangla and English alongside BDT (৳) or your local currency, shift-based operating hours, and daily opening/closing reconciliation.',
+      faq4_q: 'How does MBOOT connect with ERPNext and our channels?',
+      faq4_a: 'MBOOT connects directly to your ERPNext back office and business communication channels while keeping every external system under your own account ownership and tenant isolation.',
+      faq5_q: 'How long does onboarding take with our menus or price lists?',
+      faq5_a: 'Book a free setup call and share your existing menus, brochures, price lists, or policies. We review them together, confirm your authoritative sources, and get your team running hands-on.',
+      cap_back: 'Back to Overview',
+      cap_title: 'Inside the MBOOT platform',
+      cap_lead: 'Six connected areas bringing together your multi-tenant workspace, governance, staff tools, business knowledge, back-office operations, and public web presence.',
+      footer_tagline: 'Your business, booted.',
+      footer_control: 'Control & Trust'
+    },
+    bn: {
+      nav_tagline: 'ব্যবসায়িক অপারেটিং পরিবেশ',
+      nav_overview: 'ওভারভিউ',
+      nav_menu: 'মেনু',
+      nav_all_features: 'প্ল্যাটফর্ম সক্ষমতা',
+      nav_how: 'কীভাবে কাজ করে',
+      nav_verticals: 'ব্যবসার ধরন',
+      nav_pilot_faq: 'অনবোর্ডিং ও প্রশ্নোত্তর',
+      cta_primary: 'ফ্রি সেটআপ কল বুক করুন',
+      cta_secondary: '২ মিনিটের ডেমো দেখুন',
+      hero_pill: 'প্রথম ১০টি প্রতিষ্ঠাতা ব্যবসার অনবোর্ডিং চলছে',
+      hero_title_1: 'আপনার ব্যবসা,',
+      hero_title_2: 'বুটেড।',
+      hero_sub: 'আপনার ব্যবসার রেকর্ডের ভিত্তিতে AI সহায়তাসহ একটি কর্মক্ষেত্র। প্রতিটি গুরুত্বপূর্ণ সিদ্ধান্তের নিয়ন্ত্রণ থাকবে আপনার টিমের হাতে।',
+      hero_desk_request: 'ডেস্ক অনুরোধ',
+      hero_statusbar_core: 'MBOOT Core: তথ্য অনুসন্ধান, নীতি যাচাই, মালিকের অনুমোদন',
+      hero_statusbar_mode: 'ইন্টারেক্টিভ কর্মক্ষেত্র প্রিভিউ',
+      v_cafe: 'ক্যাফে',
+      v_cafe_single: 'ক্যাফে',
+      v_restaurant: 'রেস্টুরেন্ট',
+      v_restaurant_single: 'রেস্টুরেন্ট',
+      v_travel: 'ট্রাভেল',
+      v_retail: 'রিটেইল',
+      hero_replay: 'আবার দেখুন',
+      hero_cited: 'উৎস',
+      hero_diff_before: 'আগে',
+      hero_diff_proposed: 'প্রস্তাবিত',
+      hero_diff_record_label: 'রেকর্ড',
+      hero_status_awaiting: 'অনুমোদনের অপেক্ষায়',
+      hero_status_reviewed: 'স্বাক্ষরিত ও অনুমোদিত',
+      hero_badge_review: 'স্বাক্ষরের অপেক্ষায়',
+      card_approval_label: 'মালিকের অনুমোদন',
+      btn_tap_sign: 'ট্যাপ করে স্বাক্ষর ও অনুমোদন দিন',
+      receipt_signed: 'স্বাক্ষরিত ও অনুমোদিত',
+      sec2_title: 'আপনার ব্যবসার যোগাযোগমাধ্যম যুক্ত করুন',
+      sec2_sub: 'গ্রাহকের কথোপকথন, সোশ্যাল মিডিয়া এবং ব্যবসায়িক সিস্টেমকে একটি সংযুক্ত কর্মপ্রবাহে আনুন।',
+      sec2_group_channels: 'গ্রাহক চ্যানেল',
+      sec2_group_backoffice: 'সংযুক্ত ব্যাক অফিস',
+      sec2_note: 'আপনার ব্যবসায়িক চ্যানেল ও ERPNext অ্যাকাউন্টগুলো নিজস্ব পরিচয় ও অ্যাক্সেস নিয়ন্ত্রণ বজায় রেখেই সরাসরি MBOOT-এর সাথে যুক্ত হয়।',
+      int_website: 'আপনার ওয়েবসাইট',
+      sec3_title: 'আপনার ব্যবসার টুলগুলো একসঙ্গে কাজ করা উচিত',
+      sec3_statement_title: 'একটি সংযুক্ত ব্যবসায়িক পরিবেশ।',
+      sec3_body: 'অনেক ব্যবসায় গ্রাহকের কথোপকথন, নথি, রেকর্ড ও দৈনন্দিন কাজের জন্য আলাদা আলাদা সিস্টেম ব্যবহার করা হয়। MBOOT ব্যবসার তথ্য, AI সহায়তা, কর্মীদের কাজের ধারা এবং সংযুক্ত অ্যাপ্লিকেশনকে একটি কর্মক্ষেত্রে আনে, যাতে দলগুলো আরও প্রাসঙ্গিক তথ্য নিয়ে কম বিচ্ছিন্নতার মধ্যে কাজ করতে পারে।',
+      sec3_stat1: 'ব্যবসার তথ্য ও দৈনন্দিন কাজের জন্য একটি কর্মক্ষেত্র',
+      sec3_stat2: 'গুরুত্বপূর্ণ সিদ্ধান্ত অনুমোদিত ব্যক্তিরাই নেন',
+      connected_photo_caption: 'একই দৃশ্যে ব্যবসার তথ্য, মানুষ ও দৈনন্দিন কাজ',
+      sec3_one_label: 'একটি',
+      sec3_people_label: 'মানুষ',
+      sec4_title: 'আপনার টিমের সাথে MBOOT কীভাবে কাজ করে',
+      sec4_sub: 'MBOOT আপনার ব্যবসার রেকর্ড, AI প্রস্তুতি এবং দৈনন্দিন কার্যক্রমকে একত্র করে, এবং প্রতিটি গুরুত্বপূর্ণ সিদ্ধান্ত মানুষের পর্যালোচনায় রাখে।',
+      trust1_title: 'ব্যবসাকে বুঝুন',
+      trust1_desc: 'MBOOT আপনার ব্যবসায়িক জ্ঞানভান্ডার ও সংযুক্ত অ্যাপ্লিকেশন থেকে প্রাসঙ্গিক তথ্য সংগ্রহ করে, যাতে কর্মীরা প্রতিটি উত্তরের সঠিক উৎস দেখতে পারেন।',
+      trust1_tag: 'ব্যবসার প্রেক্ষাপট',
+      trust2_title: 'কাজের প্রস্তুতি নিন',
+      trust2_desc: 'সহকারী গ্রাহকের উত্তর, কোটেশন এবং ব্যবসায়িক রেকর্ডের আপডেট খসড়া করে রাখে, যাতে চূড়ান্ত হওয়ার আগে আপনার টিম পর্যালোচনা করতে পারে।',
+      trust2_tag: 'প্রস্তুতকৃত কাজ',
+      trust3_title: 'নিয়ন্ত্রণ থাকুক মানুষের হাতে',
+      trust3_desc: 'ভূমিকাভিত্তিক অনুমতি ও স্বাক্ষরিত অনুমোদন ধাপ নিশ্চিত করে, যাতে সংবেদনশীল বা ব্যবসা-পরিবর্তনকারী কাজ অনুমোদিত ব্যক্তির স্বাক্ষর ছাড়া না হয়।',
+      trust3_tag: 'মানব তত্ত্বাবধান',
+      sec5_title: 'ব্যবসার তথ্য থেকে পর্যালোচিত সিদ্ধান্ত',
+      sec5_sub: 'একটি অনুরোধ কীভাবে কাউন্টারের প্রেক্ষাপট ও AI প্রস্তুতি থেকে স্বাক্ষরিত অনুমোদন এবং আপডেট করা রেকর্ডে পৌঁছায় তা দেখুন।',
+      journey_choose_example: 'একটি ব্যবসায়িক কর্মপ্রবাহ বেছে নিন',
+      journey_human_checkpoint: 'মানব অনুমোদনের ধাপ',
+      sec6_title: 'প্রয়োজনীয় কাজের জন্য একটি কর্মক্ষেত্র',
+      sec6_sub: 'MBOOT আপনার মূল কর্মক্ষেত্র, AI অর্কেস্ট্রেশন এবং সংযুক্ত ব্যবসায়িক অ্যাপ্লিকেশনগুলোকে এক পরিবেশে নিয়ে আসে।',
+      architecture_platform_label: 'MBOOT Platform',
+      architecture_title: 'MBOOT Platform: একটি মাল্টি-টেন্যান্ট ব্যবসায়িক পরিবেশ',
+      architecture_copy: 'আলাদা ব্যবসায়িক কর্মক্ষেত্রগুলো নিজস্ব প্রেক্ষাপট, ব্যবহারকারী, ভূমিকা, অনুমতি ও কনফিগারেশন বজায় রেখে প্ল্যাটফর্ম সেবা ব্যবহার করে।',
+      architecture_tenant_step: 'ব্যবসার প্রেক্ষাপট',
+      architecture_tenant_name: 'টেন্যান্ট কর্মক্ষেত্র',
+      architecture_tenant_desc: 'প্রতিটি প্রতিষ্ঠানের ব্যবসার তথ্য, মানুষ, ভূমিকা, অনুমতি ও সেটিংস নিজস্ব টেন্যান্ট প্রসঙ্গে আলাদা রাখা হয়।',
+      arch_tenant_inara: 'ট্রাভেল প্যাকেজ, যাত্রা, কর্মীদের ভূমিকা',
+      arch_tenant_munchies: 'মেনু, শিফট মূল্য, আউটলেট অনুমোদন',
+      architecture_core_step: 'কেন্দ্রীয় অর্কেস্ট্রেশন ও নীতি স্তর',
+      architecture_core_desc: 'অভ্যন্তরীণ ইন্টেলিজেন্স ও অর্কেস্ট্রেশন ইঞ্জিন, যা মেমোরি, তথ্য অনুসন্ধান, নীতি, অনুমতি ও ইন্টিগ্রেশন সেবা পরিচালনা করে।',
+      arch_pill_memory: 'মেমোরি ও প্রেক্ষাপট',
+      arch_pill_retrieval: 'তথ্য অনুসন্ধান',
+      arch_pill_policy: 'নীতি ও অনুমতি',
+      arch_pill_approval: 'মানব অনুমোদন ধাপ',
+      arch_pill_integrations: 'ইন্টিগ্রেশন সেবা',
+      architecture_surface_step: 'কর্মীদের অভিজ্ঞতা',
+      architecture_command_desc: 'কর্মী, ব্যবসার প্রেক্ষাপট, AI সহায়তা ও অনুমোদন পর্যালোচনার জন্য ব্রাউজারভিত্তিক কর্মক্ষেত্র।',
+      architecture_mobile_desc: 'দৈনন্দিন কর্মক্ষেত্রের তথ্য ও অনুমোদন সরাসরি ফোনে নিয়ে আসা মোবাইল সহচর অ্যাপ।',
+      architecture_systems_label: 'সংযুক্ত বাহ্যিক সিস্টেম',
+      arch_erp_sub: 'ব্যাক-অফিস রেকর্ড, হিসাব, স্টক ও POS',
+      architecture_systems_copy: 'ব্যাক-অফিস রেকর্ড কর্মীদের কাজে সহায়তা করে এবং অনুমোদিত MBOOT কর্মপ্রবাহ থেকে সরাসরি আপডেট গ্রহণ করে।',
+      architecture_external_note: 'বাহ্যিক অ্যাপ্লিকেশনগুলোর নিজস্ব পরিচয় ও অ্যাকাউন্ট মালিকানা আপনার কর্মক্ষেত্রে অক্ষুণ্ণ থাকে।',
+      modules_layer2_title: 'সক্ষমতা ও কর্মক্ষেত্রের পরিধি',
+      modules_layer2_sub: 'আজ আপনার টিমের প্রয়োজনীয় মডিউলগুলো চালু করুন এবং ব্যবসা বাড়ার সাথে সাথে সহজেই পরিসর বাড়ান।',
+      modules_group_core: 'মূল কর্মক্ষেত্র ও কার্যক্রম',
+      modules_group_extensions: 'সহচর অ্যাপ, ওয়েব ও সংযুক্ত চ্যানেল',
+      mod1_tag: 'সমন্বিত সাপোর্ট কর্মক্ষেত্র',
+      mod1_title: 'গ্রাহক কথোপকথন',
+      mod1_desc: 'ব্যবসায়িক রেকর্ডের সম্পূর্ণ প্রেক্ষাপটসহ গ্রাহকের প্রশ্ন ও কর্মীদের কথোপকথন একটি সমন্বিত ডেস্ক কর্মক্ষেত্রে আনুন।',
+      mod2_tag: 'ব্যবসায়িক কার্যক্রম',
+      mod2_title: 'ব্যবসায়িক রেকর্ড ও ট্রাভেল',
+      mod2_desc: 'ERPNext-সংযুক্ত কর্মপ্রবাহের মাধ্যমে অর্ডার, ট্রাভেল প্যাকেজ, যাত্রা, কোটেশন ও বুকিং রেকর্ড পরিচালনা করুন।',
+      mod3_tag: 'সংযুক্ত অ্যাপ্লিকেশন',
+      mod3_title: 'হিসাব ও ইনভেন্টরি',
+      mod3_desc: 'আপনার দৈনন্দিন MBOOT ব্যবসায়িক পরিবেশের ভেতরেই ERPNext-এর সাথে হিসাব, স্টক ও ইনভয়েস সমন্বিত রাখুন।',
+      mod4_tag: 'রিটেইল কার্যপ্রবাহ',
+      mod4_title: 'পয়েন্ট অব সেল (POS)',
+      mod4_desc: 'ব্যাক-অফিস ইনভেন্টরি ও হিসাবের সাথে সরাসরি যুক্ত কাউন্টার অর্ডার, রসিদ এবং দৈনিক শিফট হিসাব মিলানো পরিচালনা করুন।',
+      mod5_tag: 'পাবলিক উপস্থিতি',
+      mod5_title: 'ব্যবসায়িক ওয়েবসাইট',
+      mod5_desc: 'আপনার টেন্যান্ট কর্মক্ষেত্র থেকে সরাসরি অনলাইনে সেবা, অফার, যোগাযোগ ও সহায়তা পেজ উপস্থাপন করুন।',
+      mod6_tag: 'সংযুক্ত চ্যানেল',
+      mod6_title: 'সোশ্যাল পাবলিশিং',
+      mod6_desc: 'আপনার কর্মক্ষেত্র থেকেই ঘোষণা ও সোশ্যাল আপডেট সমন্বয় করতে ব্যবসায়িক অ্যাকাউন্টে TryPost সংযুক্ত করুন।',
+      mod7_tag: 'মোবাইল সহচর অ্যাপ',
+      mod7_title: 'MBOOT Mobile',
+      mod7_desc: 'কর্মীদের আপডেট, ব্যবসার তথ্য এবং মালিকের অনুমোদনে মোবাইল অ্যাক্সেসের মাধ্যমে সবসময় সংযুক্ত থাকুন।',
+      sec7_title: 'আপনার ব্যবসার তথ্য দিয়ে শুরু করুন',
+      sec7_sub: 'মেনু, মূল্যতালিকা বা নীতিমালা শেয়ার করুন। আমরা একসঙ্গে আপনার মূল তথ্যসূত্র সাজিয়ে আপনার কাজের ধরন অনুযায়ী কর্মক্ষেত্র তৈরি করি।',
+      sec7_step1_title: 'আপনার ব্যবহৃত নথি দিন',
+      sec7_step1_desc: 'মেনু, মূল্যতালিকা বা নীতিমালা',
+      sec7_step2_title: 'একসঙ্গে পর্যালোচনা করুন',
+      sec7_step2_desc: 'কোন তথ্যটি নির্ভরযোগ্য তা ঠিক করুন',
+      sec7_step3_title: 'কর্মক্ষেত্র চালু করুন',
+      sec7_step3_desc: 'যাচাইকৃত রেকর্ড নিয়ে শুরু করুন',
+      sec7_demo_business: 'নর্থ এন্ড ক্যাফে, মেনু',
+      sec7_demo_flag: 'দামে অমিল',
+      sec7_flag_confirmed: 'উৎস নিশ্চিত',
+      sec7_demo_prompt: 'আপনার কর্মক্ষেত্রের জন্য সঠিক তথ্যসূত্র বেছে নিন:',
+      sec7_demo_source_a: 'অনুমোদিত মেনু',
+      sec7_demo_source_b: 'অনবোর্ডিং নোট',
+      sec7_resolved_a: 'নিশ্চিত হয়েছে: MBOOT Core কর্মীদের উত্তর ও POS-এ অনুমোদিত মেনু (৩২০ টাকা) ব্যবহার করবে।',
+      sec7_resolved_b: 'নিশ্চিত হয়েছে: MBOOT Core কর্মীদের উত্তর ও POS-এ অনবোর্ডিং নোট (৩০০ টাকা) ব্যবহার করবে।',
+      setup_example_qualifier: 'দৈনন্দিন কাজে ব্যবহারের আগে আপনার টিম চূড়ান্ত মূল্য ও নীতিমালা নিশ্চিত করে।',
+      sec9_title: 'আপনার ব্যবসা অনুযায়ী কনফিগার',
+      sec9_sub: 'বাংলা ও ইংরেজি, স্থানীয় মুদ্রা, শিফটভিত্তিক ব্যবসায়িক সময়, হিসাব মিলানো এবং গ্রাহক যোগাযোগ চ্যানেল আপনার কাজের ধরন অনুযায়ী সাজানো।',
+      local_photo_caption: 'প্রতিটি ব্যবসা যেভাবে কাজ করে, সেই অনুযায়ী কনফিগার করা',
+      loc1_title: 'বাংলা ও ইংরেজি অভিজ্ঞতা',
+      loc1_desc: 'আপনার সম্পূর্ণ কর্মক্ষেত্রে বাংলা, ইংরেজি এবং দৈনন্দিন দ্বিভাষিক কথোপকথনে স্বাচ্ছন্দ্যে কাজ করুন।',
+      loc2_title: 'গ্রাহক যোগাযোগ চ্যানেল',
+      loc2_desc: 'আপনার WhatsApp, Messenger এবং ওয়েব অনুসন্ধানগুলো একটি গোছানো ইনবক্সে সংযুক্ত করে টিমের কাছে সহজে হস্তান্তর করুন।',
+      loc3_title: 'স্থানীয় মুদ্রা, ব্যবসার সময় ও হিসাব মিলানো',
+      loc3_desc: 'BDT (৳) বা আপনার স্থানীয় মুদ্রা, শিফটভিত্তিক ব্যবসার সময় এবং ওপেনিং/ক্লোজিং ক্যাশ ড্রয়ার হিসাব মিলানোর জন্য প্রস্তুত।',
+      sec10_title: 'নিয়ন্ত্রণ থাকুক আপনার হাতেই',
+      sec10_sub: 'স্পষ্ট অনুমতি ও মানব পর্যালোচনা টিমকে AI ব্যবহার করতে সাহায্য করে, এবং ব্যবসায়িক সিদ্ধান্তের পূর্ণ দায়িত্ব মানুষের কাছেই থাকে।',
+      sec10_arch_link: 'অনুমতি ও গভর্ন্যান্স দেখুন',
+      security_photo_caption: 'গুরুত্বপূর্ণ ব্যবসায়িক সিদ্ধান্ত অনুমোদিত ব্যক্তিরাই নেন',
+      sec10_c1_title: 'আপনার অনুমোদনের সীমা',
+      sec10_c1_desc: 'ভূমিকাভিত্তিক অনুমতি ও অনুমোদন নীতিমালা ঠিক করে কোন কাজ কর্মীরা সরাসরি করবেন এবং কোনটিতে মালিকের স্বাক্ষর লাগবে।',
+      sec10_c2_title: 'নিয়ন্ত্রিত কাজের রেকর্ড',
+      sec10_c2_desc: 'স্বাক্ষরিত অনুমোদন ও কার্যকলাপের লগ আপনার কর্মক্ষেত্রের প্রতিটি পর্যালোচিত পরিবর্তনের স্পষ্ট ও যাচাইযোগ্য রেকর্ড রাখে।',
+      sec10_c3_title: 'প্রতিটি ব্যবসার নিজস্ব প্রেক্ষাপট',
+      sec10_c3_desc: 'প্রতিটি ব্যবসা নিজস্ব তথ্য, ব্যবহারকারী, ভূমিকা ও নিরাপত্তা সীমাসহ সম্পূর্ণ আলাদা টেন্যান্ট প্রসঙ্গে পরিচালিত হয়।',
+      sec10_c4_title: 'সিদ্ধান্ত নেন মানুষ',
+      sec10_c4_desc: 'প্রস্তাবিত ব্যবসায়িক পরিবর্তন কার্যকর হওয়ার আগে অনুমোদিত ব্যক্তির পর্যালোচনা, অনুমোদন বা প্রত্যাখ্যানের জন্য স্পষ্টভাবে উপস্থাপন করা হয়।',
+      sec11_title: 'হ্যালো, আমি কাজী।',
+      sec11_p1: 'ব্যবসার তথ্য, কর্মীদের কাজ এবং AI সহায়তাকে একত্র করতে MBOOT তৈরি করেছি, যাতে ব্যবসা পরিচালনার গুরুত্বপূর্ণ সিদ্ধান্তের নিয়ন্ত্রণ আপনার হাতেই থাকে।',
+      sec11_p2: 'MBOOT আপনার টিমকে যাচাইকৃত ব্যবসায়িক রেকর্ড নিয়ে কাজ করতে সাহায্য করে এবং প্রতিটি গুরুত্বপূর্ণ পরিবর্তন আপনার স্বাক্ষরের অধীনে রাখে।',
+      sec11_commit1_title: 'মালিকের স্বাক্ষর',
+      sec11_stat1: 'প্রতিটি আর্থিক বা রেকর্ড পরিবর্তনকারী আপডেট অনুমোদিত পর্যালোচনার মধ্য দিয়ে যায়',
+      founder_pilot_count: '১০টি প্রতিষ্ঠাতা ব্যবসা',
+      sec11_stat2: 'আপনার ব্যবসার রেকর্ডের ভিত্তিতে হাতে-কলমে অনবোর্ডিং ব্যাচ',
+      sec11_role: 'প্রতিষ্ঠাতা, MBOOT, ঢাকা',
+      sec11_link: 'সরাসরি কথা বলুন',
+      faq_pilot_label: 'প্রতিষ্ঠাতা অনবোর্ডিং, ১০টি ব্যবসার জন্য',
+      sec12_title: 'আপনার MBOOT কর্মক্ষেত্র চালু করুন',
+      sec12_sub: 'আপনার মেনু, মূল্যতালিকা, নীতিমালা এবং সংযুক্ত ব্যবসায়িক অ্যাপ্লিকেশন দিয়ে আমরা হাতে-কলমে কর্মক্ষেত্র কনফিগার করি।',
+      faq_heading: 'ব্যবসা মালিকদের সাধারণ প্রশ্ন',
+      faq1_q: 'কীভাবে শুরু করব, এবং শুধু প্রয়োজনীয় মডিউলগুলো কি চালু করা যাবে?',
+      faq1_a: 'হ্যাঁ। MBOOT সম্পূর্ণ মডিউলার। আপনি Command Center, ব্যবসায়িক জ্ঞান ও ERPNext কর্মপ্রবাহ দিয়ে শুরু করে পরে প্রয়োজনমতো নতুন চ্যানেল ও মডিউল যুক্ত করতে পারেন।',
+      faq2_q: 'AI কি নিজে ব্যবসায়িক রেকর্ড পরিবর্তন বা রিফান্ড দিতে পারে?',
+      faq2_a: 'না। MBOOT Core প্রস্তাবিত উত্তর ও রেকর্ডের পরিবর্তন তৈরি করে এবং অনুমোদিত ব্যক্তির স্বাক্ষর না হওয়া পর্যন্ত অনুমোদন তালিকায় অপেক্ষায় রাখে।',
+      faq3_q: 'MBOOT কি বাংলা, ইংরেজি এবং স্থানীয় মুদ্রা সমর্থন করে?',
+      faq3_a: 'হ্যাঁ। আপনার কর্মক্ষেত্র বাংলা ও ইংরেজির পাশাপাশি BDT (৳) বা স্থানীয় মুদ্রা, শিফটভিত্তিক ব্যবসার সময় এবং দৈনিক ওপেনিং/ক্লোজিং হিসাব মিলানো সমর্থন করে।',
+      faq4_q: 'MBOOT কীভাবে ERPNext ও আমাদের চ্যানেলগুলোর সাথে যুক্ত হয়?',
+      faq4_a: 'MBOOT প্রতিটি বাহ্যিক সিস্টেমের নিজস্ব অ্যাকাউন্ট মালিকানা ও টেন্যান্ট বিচ্ছিন্নতা বজায় রেখেই আপনার ERPNext ব্যাক-অফিস ও যোগাযোগ চ্যানেলের সাথে সরাসরি সংযুক্ত হয়।',
+      faq5_q: 'আমাদের মেনু বা মূল্যতালিকা দিয়ে অনবোর্ডিং করতে কত সময় লাগে?',
+      faq5_a: 'একটি ফ্রি সেটআপ কল বুক করে আপনার মেনু, ব্রোশিওর, মূল্যতালিকা বা নীতিমালা শেয়ার করুন। আমরা একসঙ্গে যাচাই করে হাতে-কলমে আপনার টিমকে চালু করে দিই।',
+      cap_back: 'ওভারভিউতে ফিরুন',
+      cap_title: 'MBOOT প্ল্যাটফর্মের ভেতরে',
+      cap_lead: 'ছয়টি সংযুক্ত ক্ষেত্র, যা আপনার মাল্টি-টেন্যান্ট কর্মক্ষেত্র, গভর্ন্যান্স, কর্মীদের টুল, ব্যবসায়িক জ্ঞান, ব্যাক-অফিস অপারেশন এবং পাবলিক ওয়েব উপস্থিতিকে একত্র করে।',
+      footer_tagline: 'আপনার ব্যবসা, বুটেড।',
+      footer_control: 'নিয়ন্ত্রণ ও বিশ্বাস'
+    }
+  };
 
-        // Failsafe: ensure hero content is always visible within 600ms
-        setTimeout(() => {
-          revealEls.forEach((el) => el.classList.add('is-visible'));
-        }, 600);
+  // Vertical-Specific Hero Scenarios (EN & BN)
+  const verticalScenarios = {
+    cafe: {
+      badge: 'Dhaka Café Counter',
+      custName: 'Counter Staff',
+      custTime: 'WhatsApp, Just now',
+      custMsg: '“Confirm the Iced Oat Latte price and stage today’s seasonal special update.”',
+      botReply: 'Iced Oat Latte is BDT 320 on your approved menu. I have prepared the seasonal price update for owner sign-off.',
+      sourceDoc: 'Approved Café Menu',
+      appTitle: 'Update Daily Menu Item',
+      appDesc: 'Review the prepared update before MBOOT Core writes it to your connected ERPNext item list.',
+      diffOld: 'BDT 320',
+      diffNew: 'BDT 350 (Seasonal)',
+      diffRecord: 'ERPNext POS Item',
+      receiptNote: 'Approval recorded and synced with your ERPNext POS item list.'
+    },
+    restaurant: {
+      badge: 'Dhaka Kitchen & Dining',
+      custName: 'Floor Manager',
+      custTime: 'Command Center, Just now',
+      custMsg: '“Prepare a private dinner quote for 12 guests using our current catering rates.”',
+      botReply: 'Catering set menu is BDT 1,540 per guest including service. Draft quote prepared for manager approval.',
+      sourceDoc: 'Approved Catering Rate Sheet',
+      appTitle: 'Approve Group Booking Quote',
+      appDesc: 'Review the staged quote before issuing it to the guest and logging the order in ERPNext.',
+      diffOld: 'Draft enquiry',
+      diffNew: 'BDT 18,480 (12 guests)',
+      diffRecord: 'ERPNext Sales Order',
+      receiptNote: 'Signed quote confirmed and logged in ERPNext Sales Orders.'
+    },
+    travel: {
+      badge: 'Inara Holidays',
+      custName: 'Travel Desk',
+      custTime: 'Desk Inbox, Just now',
+      custMsg: '“Check availability for the Cox’s Bazar 3-night departure and stage 4 seats.”',
+      botReply: '6 seats remain on the Friday departure at BDT 14,500 per traveller. Reservation update staged for sign-off.',
+      sourceDoc: 'Cox’s Bazar Package Sheet',
+      appTitle: 'Confirm Departure Reservation',
+      appDesc: 'Verify seat allocation and quoted fare before committing the booking update to travel records.',
+      diffOld: '4 seats held',
+      diffNew: 'Booking #IH-204 confirmed',
+      diffRecord: 'ERPNext Travel Core',
+      receiptNote: 'Booking #IH-204 confirmed and recorded in ERPNext Travel Core.'
+    },
+    retail: {
+      badge: 'Munchies HQ',
+      custName: 'Store Supervisor',
+      custTime: 'Counter Desk, Just now',
+      custMsg: '“Check return eligibility for order #MH-812 and stage the store credit.”',
+      botReply: 'Order #MH-812 is within your 7-day return policy. Store credit of BDT 1,200 is staged for owner approval.',
+      sourceDoc: 'Approved Store Return Policy',
+      appTitle: 'Approve Store Credit Issue',
+      appDesc: 'Review the credit note amount before MBOOT Core posts it to your ERPNext ledger.',
+      diffOld: 'Order #MH-812 paid',
+      diffNew: 'BDT 1,200 store credit',
+      diffRecord: 'ERPNext Credit Note',
+      receiptNote: 'Credit note signed and posted to your ERPNext accounting ledger.'
+    }
+  };
+
+  const verticalScenariosBn = {
+    cafe: {
+      badge: 'ঢাকা ক্যাফে কাউন্টার',
+      custName: 'কাউন্টার কর্মী',
+      custTime: 'WhatsApp, এইমাত্র',
+      custMsg: '“আইসড ওট লাতের দাম নিশ্চিত করুন এবং আজকের সিজনাল স্পেশাল আপডেট প্রস্তুত করুন।”',
+      botReply: 'অনুমোদিত মেনু অনুযায়ী আইসড ওট লাতের দাম ৩২০ টাকা। মালিকের স্বাক্ষরের জন্য সিজনাল মূল্য আপডেট প্রস্তুত করা হয়েছে।',
+      sourceDoc: 'অনুমোদিত ক্যাফে মেনু',
+      appTitle: 'দৈনিক মেনু আইটেম আপডেট',
+      appDesc: 'আপনার সংযুক্ত ERPNext আইটেম তালিকায় লেখার আগে প্রস্তুতকৃত আপডেটটি পর্যালোচনা করুন।',
+      diffOld: '৩২০ টাকা',
+      diffNew: '৩৫০ টাকা (সিজনাল)',
+      diffRecord: 'ERPNext POS আইটেম',
+      receiptNote: 'অনুমোদন সংরক্ষিত হয়েছে এবং ERPNext POS আইটেম তালিকায় সমন্বয় হয়েছে।'
+    },
+    restaurant: {
+      badge: 'ঢাকা কিচেন ও ডাইনিং',
+      custName: 'ফ্লোর ম্যানেজার',
+      custTime: 'Command Center, এইমাত্র',
+      custMsg: '“বর্তমান ক্যাটারিং রেট অনুযায়ী ১২ জন অতিথির প্রাইভেট ডিনার কোটেশন প্রস্তুত করুন।”',
+      botReply: 'ক্যাটারিং সেট মেনু জনপ্রতি ১,৫৪০ টাকা। ম্যানেজারের অনুমোদনের জন্য খসড়া কোটেশন প্রস্তুত করা হয়েছে।',
+      sourceDoc: 'অনুমোদিত ক্যাটারিং রেট শিট',
+      appTitle: 'গ্রুপ বুকিং কোটেশন অনুমোদন',
+      appDesc: 'অতিথিকে পাঠানোর ও ERPNext-এ অর্ডার নথিভুক্ত করার আগে কোটেশনটি যাচাই করুন।',
+      diffOld: 'খসড়া অনুসন্ধান',
+      diffNew: '১৮,৪৮০ টাকা (১২ অতিথি)',
+      diffRecord: 'ERPNext সেলস অর্ডার',
+      receiptNote: 'স্বাক্ষরিত কোটেশন নিশ্চিত হয়েছে এবং ERPNext সেলস অর্ডারে যুক্ত হয়েছে।'
+    },
+    travel: {
+      badge: 'Inara Holidays',
+      custName: 'ট্রাভেল ডেস্ক',
+      custTime: 'ডেস্ক ইনবক্স, এইমাত্র',
+      custMsg: '“কক্সবাজার ৩ রাতের যাত্রায় সিট যাচাই করুন এবং ৪টি সিট বুকিংয়ের জন্য প্রস্তুত করুন।”',
+      botReply: 'শুক্রবারের যাত্রায় জনপ্রতি ১৪,৫০০ টাকায় ৬টি সিট ফাঁকা আছে। অনুমোদনের জন্য বুকিং আপডেট প্রস্তুত করা হয়েছে।',
+      sourceDoc: 'কক্সবাজার প্যাকেজ শিট',
+      appTitle: 'যাত্রার রিজার্ভেশন নিশ্চিত করুন',
+      appDesc: 'ট্রাভেল রেকর্ডে চূড়ান্ত করার আগে সিট বরাদ্দ ও ভাড়া যাচাই করুন।',
+      diffOld: '৪টি সিট হোল্ড',
+      diffNew: 'বুকিং #IH-204 নিশ্চিত',
+      diffRecord: 'ERPNext ট্রাভেল কোর',
+      receiptNote: 'বুকিং #IH-204 নিশ্চিত হয়েছে এবং ERPNext ট্রাভেল কোরে নথিভুক্ত হয়েছে।'
+    },
+    retail: {
+      badge: 'Munchies HQ',
+      custName: 'স্টোর সুপারভাইজার',
+      custTime: 'কাউন্টার ডেস্ক, এইমাত্র',
+      custMsg: '“অর্ডার #MH-812 এর রিটার্ন নীতিমালা যাচাই করুন এবং স্টোর ক্রেডিট প্রস্তুত করুন।”',
+      botReply: 'অর্ডার #MH-812 আপনার ৭ দিনের রিটার্ন নীতির আওতায় আছে। মালিকের অনুমোদনের জন্য ১,২০০ টাকা স্টোর ক্রেডিট প্রস্তুত হয়েছে।',
+      sourceDoc: 'অনুমোদিত স্টোর রিটার্ন নীতিমালা',
+      appTitle: 'স্টোর ক্রেডিট অনুমোদন করুন',
+      appDesc: 'ERPNext লেজারে পোস্ট করার আগে ক্রেডিট নোটের পরিমাণ পর্যালোচনা করুন।',
+      diffOld: 'অর্ডার #MH-812 পরিশোধিত',
+      diffNew: '১,২০০ টাকা স্টোর ক্রেডিট',
+      diffRecord: 'ERPNext ক্রেডিট নোট',
+      receiptNote: 'ক্রেডিট নোট স্বাক্ষরিত হয়েছে এবং আপনার ERPNext লেজারে পোস্ট হয়েছে।'
+    }
+  };
+
+  // 24 Distinct Local Industry Photographs for Journey (4 industries x 6 stages — zero reuse)
+  const journeyVisualsByVertical = {
+    cafe: [
+      { src: '/figure/journey/cafe-1.jpg', alt: 'Roastery coffee bins and counter context prepared for service' },
+      { src: '/figure/journey/cafe-2.jpg', alt: 'Barista pulling espresso at the café counter during service' },
+      { src: '/figure/journey/cafe-3.jpg', alt: 'Fresh almond croissant plated at a wooden café table' },
+      { src: '/figure/journey/cafe-4.jpg', alt: 'Seasonal matcha latte prepared with rosetta art' },
+      { src: '/figure/journey/cafe-5.jpg', alt: 'Café owner reviewing prepared updates on a laptop by the window' },
+      { src: '/figure/journey/cafe-6.jpg', alt: 'Finished cappuccino served at the table after menu sync' }
+    ],
+    restaurant: [
+      { src: '/figure/journey/restaurant-1.jpg', alt: 'Warm dining room and bar prepared before evening service' },
+      { src: '/figure/journey/restaurant-2.jpg', alt: 'Laid dining table beneath an arched window ready for guests' },
+      { src: '/figure/journey/restaurant-3.jpg', alt: 'Kitchen cooks preparing fresh ingredients at the station' },
+      { src: '/figure/journey/restaurant-4.jpg', alt: 'Chef hands plating dishes along the steel kitchen pass' },
+      { src: '/figure/journey/restaurant-5.jpg', alt: 'Finished dessert course checked prior to guest service' },
+      { src: '/figure/journey/restaurant-6.jpg', alt: 'Evening dining service running smoothly across the restaurant floor' }
+    ],
+    travel: [
+      { src: '/figure/journey/travel-1.jpg', alt: 'Boutique resort suite included in curated travel packages' },
+      { src: '/figure/journey/travel-2.jpg', alt: 'Travel agency desk where staff review client enquiries' },
+      { src: '/figure/journey/travel-3.jpg', alt: 'Sunlit coastal terrace representing verified destination inventory' },
+      { src: '/figure/journey/travel-4.jpg', alt: 'International airport terminal at dusk ahead of scheduled departure' },
+      { src: '/figure/journey/travel-5.jpg', alt: 'Hotel courtyard pool confirmed for group accommodation allocation' },
+      { src: '/figure/journey/travel-6.jpg', alt: 'Aircraft wing at golden hour reflecting confirmed travel itinerary' }
+    ],
+    retail: [
+      { src: '/figure/journey/retail-1.jpg', alt: 'Modern retail shop shelves and counter organized for daily trade' },
+      { src: '/figure/journey/retail-2.jpg', alt: 'Shop floor shelves stocked for customer product enquiries' },
+      { src: '/figure/journey/retail-3.jpg', alt: 'Handcrafted ceramics arranged cleanly across inventory shelves' },
+      { src: '/figure/journey/retail-4.jpg', alt: 'Shop staff preparing a custom customer order at the counter' },
+      { src: '/figure/journey/retail-5.jpg', alt: 'Store owner reviewing inventory and order adjustments at the workbench' },
+      { src: '/figure/journey/retail-6.jpg', alt: 'Stacked silk textiles reconciled cleanly in retail inventory' }
+    ]
+  };
+
+  // 6-Step Journey Data per Vertical (EN & BN — all 4 verticals)
+  const journeyData = {
+    cafe: [
+      { step: 'Business context', title: 'Connect your menu & policies', desc: 'Your café uploads its approved menu, pricing, and operating policies into your MBOOT tenant workspace.' },
+      { step: 'Staff request', title: 'Ask the assistant', desc: 'A counter staff member asks a pricing, allergen, or daily special question inside Command Center.' },
+      { step: 'Review sources', title: 'Verify cited context', desc: 'MBOOT surfaces the exact menu item and policy line so staff answer with zero guesswork.' },
+      { step: 'Prepare a change', title: 'Draft the update', desc: 'When a price adjustment or refund is needed, MBOOT Core stages the proposed record update.' },
+      { step: 'Human decision', title: 'Approve or reject', desc: 'The owner or manager reviews the before-and-after diff and signs off before anything changes.' },
+      { step: 'Recorded outcome', title: 'Sync counter & books', desc: 'Approved updates write directly to your connected ERPNext POS records with a complete audit trail.' }
+    ],
+    restaurant: [
+      { step: 'Business context', title: 'Organize service & catering rates', desc: 'Store dining menus, private catering packages, and shift schedules in one authoritative workspace.' },
+      { step: 'Staff request', title: 'Handle floor enquiries', desc: 'Floor managers check group dining terms, rates, and availability inside Command Center.' },
+      { step: 'Review sources', title: 'Verify quoted prices', desc: 'Staff inspect the exact rate sheet before sharing catering or event figures with guests.' },
+      { step: 'Prepare a change', title: 'Stage quotes & orders', desc: 'MBOOT prepares booking quotes and sales order updates for management review.' },
+      { step: 'Human decision', title: 'Sign off before posting', desc: 'An authorized manager approves discounts, catering quotes, or ledger adjustments.' },
+      { step: 'Recorded outcome', title: 'Keep books aligned', desc: 'Approved orders and shift totals stay synchronized with ERPNext accounting and POS records.' }
+    ],
+    travel: [
+      { step: 'Business context', title: 'Centralize travel packages', desc: 'Keep itineraries, departures, seat inventory, and booking policies unified in your travel workspace.' },
+      { step: 'Staff request', title: 'Check live departures', desc: 'Travel agents query packages, fares, and booking records directly inside Command Center.' },
+      { step: 'Review sources', title: 'Confirm fares & terms', desc: 'Agents verify deterministic quotes and cancellation rules directly from approved travel sheets.' },
+      { step: 'Prepare a change', title: 'Draft reservations', desc: 'MBOOT Core prepares seat allocations, booking updates, and itinerary replies for supervisor review.' },
+      { step: 'Human decision', title: 'Authorize the booking', desc: 'An authorized travel lead signs off on seat confirmations, fare changes, or refunds.' },
+      { step: 'Recorded outcome', title: 'Commit travel records', desc: 'Signed booking updates post directly to ERPNext Travel Core with traceable approval history.' }
+    ],
+    retail: [
+      { step: 'Business context', title: 'Unify catalog & return rules', desc: 'Bring product catalogs, store pricing, and return policies into one isolated tenant workspace.' },
+      { step: 'Staff request', title: 'Answer stock & order queries', desc: 'Counter staff check item availability, bundle pricing, or customer order eligibility in seconds.' },
+      { step: 'Review sources', title: 'Check inventory & policy', desc: 'MBOOT cites current stock counts and exact return rules directly from your approved records.' },
+      { step: 'Prepare a change', title: 'Stage credit notes & updates', desc: 'When a return, discount, or stock adjustment is requested, MBOOT Core drafts the ERPNext entry.' },
+      { step: 'Human decision', title: 'Owner or manager sign-off', desc: 'The store manager reviews the credit note or stock change and approves it at the gate.' },
+      { step: 'Recorded outcome', title: 'Reconcile counter & ledger', desc: 'Signed credit notes and stock updates sync cleanly with ERPNext POS and accounting.' }
+    ]
+  };
+
+  const journeyDataBn = {
+    cafe: [
+      { step: 'ব্যবসার প্রেক্ষাপট', title: 'মেনু ও নীতিমালা যুক্ত করুন', desc: 'আপনার ক্যাফে অনুমোদিত মেনু, মূল্যতালিকা ও পরিচালন নীতিমালা MBOOT টেন্যান্ট কর্মক্ষেত্রে সংরক্ষণ করে।' },
+      { step: 'কর্মীর অনুরোধ', title: 'সহকারীর কাছে জানতে চান', desc: 'কাউন্টার কর্মী Command Center-এ দাম, উপকরণ বা দৈনিক স্পেশাল নিয়ে তাৎক্ষণিক প্রশ্ন করেন।' },
+      { step: 'উৎস পর্যালোচনা', title: 'উৎসসহ উত্তর যাচাই করুন', desc: 'MBOOT সঠিক মেনু ও নীতিমালা দেখিয়ে দেয়, যাতে কর্মীরা কোনো অনুমান ছাড়াই উত্তর দিতে পারেন।' },
+      { step: 'পরিবর্তন প্রস্তুত', title: 'আপডেট খসড়া করুন', desc: 'দাম পরিবর্তন বা রিফান্ডের প্রয়োজন হলে MBOOT Core প্রস্তাবিত রেকর্ড আপডেট প্রস্তুত করে রাখে।' },
+      { step: 'মানব সিদ্ধান্ত', title: 'অনুমোদন বা প্রত্যাখ্যান', desc: 'মালিক বা ম্যানেজার আগের ও প্রস্তাবিত পরিবর্তন যাচাই করে স্বাক্ষরের মাধ্যমে অনুমোদন দেন।' },
+      { step: 'ফলাফল নথিভুক্ত', title: 'কাউন্টার ও হিসাবে সমন্বয়', desc: 'অনুমোদিত আপডেট পূর্ণ অডিট লগসহ সরাসরি আপনার সংযুক্ত ERPNext রেকর্ডে যুক্ত হয়ে যায়।' }
+    ],
+    restaurant: [
+      { step: 'ব্যবসার প্রেক্ষাপট', title: 'সেবা ও ক্যাটারিং রেট সাজান', desc: 'ডাইনিং মেনু, প্রাইভেট ক্যাটারিং প্যাকেজ ও শিফট সময়সূচি একটি কর্মক্ষেত্রে সংরক্ষণ করুন।' },
+      { step: 'কর্মীর অনুরোধ', title: 'দ্রুত অনুসন্ধান সামলান', desc: 'ফ্লোর ম্যানেজাররা Command Center-এ গ্রুপ বুকিং, রেট ও নীতিমালা মুহূর্তেই যাচাই করেন।' },
+      { step: 'উৎস পর্যালোচনা', title: 'সঠিক মূল্য নিশ্চিত করুন', desc: 'অতিথিদের কোটেশন দেওয়ার আগে কর্মীরা উৎস নথি থেকে সঠিক তথ্য যাচাই করে নেন।' },
+      { step: 'পরিবর্তন প্রস্তুত', title: 'কোটেশন ও অর্ডার প্রস্তুত করুন', desc: 'ম্যানেজমেন্ট পর্যালোচনার জন্য MBOOT বুকিং কোটেশন ও সেলস অর্ডার আপডেট খসড়া করে।' },
+      { step: 'মানব সিদ্ধান্ত', title: 'অনুমোদনের নিয়ন্ত্রণ রাখুন', desc: 'ডিসকাউন্ট, ক্যাটারিং কোটেশন বা লেজার পরিবর্তনে অনুমোদিত ম্যানেজার স্বাক্ষর করেন।' },
+      { step: 'ফলাফল নথিভুক্ত', title: 'ব্যাক-অফিস হিসাব হালনাগাদ', desc: 'অনুমোদিত অর্ডার ও শিফটের হিসাব ERPNext অ্যাকাউন্টিং ও POS রেকর্ডের সাথে সমন্বিত থাকে।' }
+    ],
+    travel: [
+      { step: 'ব্যবসার প্রেক্ষাপট', title: 'ট্রাভেল প্যাকেজ একত্র করুন', desc: 'প্যাকেজ, যাত্রা, সিট ইনভেন্টরি এবং বুকিং নীতিমালা আপনার ট্রাভেল কর্মক্ষেত্রে সমন্বিত রাখুন।' },
+      { step: 'কর্মীর অনুরোধ', title: 'যাত্রার তথ্য যাচাই করুন', desc: 'এজেন্টরা Command Center থেকেই প্যাকেজ, ভাড়া ও বুকিং স্ট্যাটাস তাৎক্ষণিক দেখেন।' },
+      { step: 'উৎস পর্যালোচনা', title: 'ভাড়া ও শর্ত যাচাই করুন', desc: 'কর্মীরা ট্রাভেল রেকর্ড থেকে নির্ভুল কোটেশন ও বাতিল নীতিমালা সরাসরি মিলিয়ে নেন।' },
+      { step: 'পরিবর্তন প্রস্তুত', title: 'রিজার্ভেশন প্রস্তুত করুন', desc: 'সুপারভাইজারের পর্যালোচনার জন্য MBOOT Core বুকিং আপডেট ও ভ্রমণসূচি প্রস্তুত করে রাখে।' },
+      { step: 'মানব সিদ্ধান্ত', title: 'অনুমোদন বা প্রত্যাখ্যান', desc: 'অনুমোদিত ট্রাভেল লিড সিট নিশ্চিতকরণ, ভাড়া সমন্বয় বা রিফান্ড অনুমোদন করেন।' },
+      { step: 'ফলাফল নথিভুক্ত', title: 'ট্রাভেল রেকর্ড চূড়ান্ত করুন', desc: 'স্বাক্ষরিত বুকিং আপডেট সরাসরি ERPNext ট্রাভেল কোরে সমন্বয় হয় এবং পূর্ণ রেকর্ড সংরক্ষিত থাকে।' }
+    ],
+    retail: [
+      { step: 'ব্যবসার প্রেক্ষাপট', title: 'ক্যাটালগ ও রিটার্ন নীতি একত্র করুন', desc: 'পণ্য তালিকা, স্টোর মূল্য এবং রিটার্ন নীতিমালা আপনার নিজস্ব টেন্যান্ট কর্মক্ষেত্রে সাজিয়ে রাখুন।' },
+      { step: 'কর্মীর অনুরোধ', title: 'স্টক ও অর্ডার যাচাই করুন', desc: 'কাউন্টার কর্মীরা মুহূর্তেই পণ্যের স্টক, মূল্য বা অর্ডারের রিটার্ন যোগ্যতা যাচাই করেন।' },
+      { step: 'উৎস পর্যালোচনা', title: 'ইনভেন্টরি ও নীতি মিলিয়ে দেখুন', desc: 'MBOOT অনুমোদিত রেকর্ড থেকে বর্তমান স্টক ও সঠিক রিটার্ন শর্ত দেখিয়ে দেয়।' },
+      { step: 'পরিবর্তন প্রস্তুত', title: 'ক্রেডিট নোট ও আপডেট খসড়া করুন', desc: 'রিটার্ন, ডিসকাউন্ট বা স্টক সমন্বয়ের জন্য MBOOT Core ERPNext এন্ট্রি প্রস্তুত করে রাখে।' },
+      { step: 'মানব সিদ্ধান্ত', title: 'ম্যানেজারের স্বাক্ষর ও অনুমোদন', desc: 'স্টোর ম্যানেজার ক্রেডিট নোট বা স্টক পরিবর্তন যাচাই করে অনুমোদন দেন।' },
+      { step: 'ফলাফল নথিভুক্ত', title: 'কাউন্টার ও লেজার সমন্বয়', desc: 'স্বাক্ষরিত ক্রেডিট নোট ও স্টক আপডেট সরাসরি ERPNext POS ও হিসাবে সমন্বিত হয়।' }
+    ]
+  };
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
+    document.documentElement.setAttribute('data-lang', lang);
+
+    const btnEn = document.getElementById('btn-lang-en');
+    const btnBn = document.getElementById('btn-lang-bn');
+    if (btnEn) {
+      btnEn.classList.toggle('is-active', lang === 'en');
+      btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+    }
+    if (btnBn) {
+      btnBn.classList.toggle('is-active', lang === 'bn');
+      btnBn.setAttribute('aria-pressed', lang === 'bn' ? 'true' : 'false');
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (i18n[lang] && i18n[lang][key]) {
+        el.textContent = i18n[lang][key];
+      }
+    });
+
+    if (selectedConflictChoice) {
+      applyConflictConfirmationCopy(selectedConflictChoice);
+    }
+
+    selectApproachStage(activeApproachIndex);
+    applyHeroScenarioContent(currentVertical);
+    selectJourneyVertical(currentJourneyVertical);
+  }
+
+  function applyHeroScenarioContent(v) {
+    const dict = currentLang === 'bn' ? verticalScenariosBn : verticalScenarios;
+    const data = dict[v] || verticalScenarios[v];
+    if (!data) return;
+
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    setText('hero-scenario-badge', data.badge);
+    setText('hero-cust-name', data.custName);
+    setText('hero-cust-time', data.custTime);
+    setText('hero-cust-msg', data.custMsg);
+    setText('hero-bot-reply', data.botReply);
+    setText('hero-source-doc', data.sourceDoc);
+    setText('hero-approval-title', data.appTitle);
+    setText('hero-approval-desc', data.appDesc);
+    setText('hero-diff-old', data.diffOld);
+    setText('hero-diff-new', data.diffNew);
+    setText('hero-diff-record', data.diffRecord);
+    setText('hero-receipt-note', data.receiptNote);
+
+    const statusText = document.getElementById('hero-ring-status');
+    const badge = document.getElementById('hero-approval-badge');
+    const langStrings = i18n[currentLang] || i18n.en;
+    if (statusText) {
+      statusText.textContent = heroApproved ? langStrings.hero_status_reviewed : langStrings.hero_status_awaiting;
+    }
+    if (badge) {
+      badge.textContent = heroApproved ? langStrings.hero_status_reviewed : langStrings.hero_badge_review;
+    }
+  }
+
+  function selectVertical(v) {
+    currentVertical = v;
+    if (!verticalScenarios[v]) return;
+
+    document.querySelectorAll('.hero-v-tab').forEach((btn) => {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+    });
+    const activeHeroTab = document.getElementById(`hero-tab-${v}`);
+    if (activeHeroTab) {
+      activeHeroTab.classList.add('is-active');
+      activeHeroTab.setAttribute('aria-pressed', 'true');
+    }
+
+    const ws = document.getElementById('hero-demo-workspace');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (ws && !reduced) {
+      ws.classList.add('is-switching');
+      setTimeout(() => {
+        resetHeroApproval();
+        applyHeroScenarioContent(v);
+        ws.classList.remove('is-switching');
+      }, 110);
+    } else {
+      resetHeroApproval();
+      applyHeroScenarioContent(v);
+    }
+
+    if (journeyData[v]) {
+      selectJourneyVertical(v);
+    }
+  }
+
+  function signHeroApproval() {
+    if (heroApproved) return;
+    heroApproved = true;
+
+    const langStrings = i18n[currentLang] || i18n.en;
+    const seal = document.getElementById('hero-agent-seal');
+    const dot = document.getElementById('hero-seal-dot');
+    const check = document.getElementById('hero-seal-check');
+    const statusText = document.getElementById('hero-ring-status');
+    const badge = document.getElementById('hero-approval-badge');
+    const signBtn = document.getElementById('hero-sign-btn');
+    const receiptBox = document.getElementById('hero-receipt-box');
+    const receiptTime = document.getElementById('hero-receipt-time');
+
+    if (seal) seal.classList.add('is-signed');
+    if (dot) dot.classList.add('hidden');
+    if (check) check.classList.remove('hidden');
+
+    if (statusText) {
+      statusText.textContent = langStrings.hero_status_reviewed;
+      statusText.classList.add('is-signed');
+    }
+
+    if (badge) {
+      badge.textContent = langStrings.hero_status_reviewed;
+      badge.classList.add('is-signed');
+    }
+
+    if (signBtn) signBtn.classList.add('hidden');
+    if (receiptBox) receiptBox.classList.remove('hidden');
+
+    if (receiptTime) {
+      const now = new Date();
+      receiptTime.textContent = now.toTimeString().slice(0, 8);
+    }
+
+    refreshIcons();
+  }
+
+  function resetHeroApproval() {
+    heroApproved = false;
+    const langStrings = i18n[currentLang] || i18n.en;
+    const seal = document.getElementById('hero-agent-seal');
+    const dot = document.getElementById('hero-seal-dot');
+    const check = document.getElementById('hero-seal-check');
+    const statusText = document.getElementById('hero-ring-status');
+    const badge = document.getElementById('hero-approval-badge');
+    const signBtn = document.getElementById('hero-sign-btn');
+    const receiptBox = document.getElementById('hero-receipt-box');
+
+    if (seal) seal.classList.remove('is-signed');
+    if (dot) dot.classList.remove('hidden');
+    if (check) check.classList.add('hidden');
+
+    if (statusText) {
+      statusText.textContent = langStrings.hero_status_awaiting;
+      statusText.classList.remove('is-signed');
+    }
+
+    if (badge) {
+      badge.textContent = langStrings.hero_badge_review;
+      badge.classList.remove('is-signed');
+    }
+
+    if (signBtn) signBtn.classList.remove('hidden');
+    if (receiptBox) receiptBox.classList.add('hidden');
+  }
+
+  // Coral-inspired editorial Journey: clean sticky photograph (ZERO HUD overlays) + continuous ruled stages
+  let journeyMounted = false;
+  let journeyActiveStageIndex = 0;
+  let journeyManualLockUntil = 0;
+  let journeyCachedBounds = [];
+  let journeyRafId = 0;
+
+  function mountJourneyDom(steps, visuals, checkpointText) {
+    const container = document.getElementById('journey-steps-container');
+    if (!container) return;
+
+    container.innerHTML = `<div class="journey-experience">
+      <figure class="journey-visual" data-active-step="1" aria-label="Workflow photographs">
+        <div class="journey-visual__frame">
+          ${visuals
+            .map(
+              (img, idx) =>
+                `<img class="journey-visual__image${idx === 0 ? ' is-visible' : ''}" src="${img.src}" alt="${img.alt}" decoding="async"${idx > 0 ? ' aria-hidden="true"' : ''} />`
+            )
+            .join('')}
+        </div>
+      </figure>
+      <ol class="journey-ledger">
+        ${steps
+          .map(
+            (step, index) => `
+          <li class="journey-stage journey-stage-${index + 1}${index === 4 ? ' journey-stage-review' : ''}${index === 0 ? ' is-active' : ''}"${index === 0 ? ' aria-current="step"' : ''} data-journey-index="${index}" tabindex="0">
+            <div class="journey-stage-copy">
+              <span class="journey-stage-kicker">${step.step}</span>
+              <h3>${step.title}</h3>
+              <p>${step.desc}</p>
+              ${index === 4 ? `<span class="journey-stage-foot" data-i18n="journey_human_checkpoint">${checkpointText}</span>` : ''}
+            </div>
+          </li>`
+          )
+          .join('')}
+      </ol>
+    </div>`;
+
+    const stageItems = [...container.querySelectorAll('.journey-stage')];
+    const visual = container.querySelector('.journey-visual');
+    const imageLayers = [...container.querySelectorAll('.journey-visual__image')];
+
+    const setJourneyStage = (index) => {
+      if (index === journeyActiveStageIndex) return;
+      journeyActiveStageIndex = index;
+
+      stageItems.forEach((item, itemIndex) => {
+        const active = itemIndex === index;
+        item.classList.toggle('is-active', active);
+        if (active) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+
+      imageLayers.forEach((img, imgIndex) => {
+        const active = imgIndex === index;
+        img.classList.toggle('is-visible', active);
+        if (active) img.removeAttribute('aria-hidden');
+        else img.setAttribute('aria-hidden', 'true');
+      });
+
+      if (visual) visual.dataset.activeStep = String(index + 1);
+    };
+
+    const measureStageBounds = () => {
+      const scrollY = window.scrollY;
+      journeyCachedBounds = stageItems.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      });
+    };
+    measureStageBounds();
+
+    const evaluateScrollStage = () => {
+      journeyRafId = 0;
+      if (currentView !== 'overview') return;
+      if (Date.now() < journeyManualLockUntil) return;
+      if (window.matchMedia('(max-width: 52rem)').matches) return;
+      if (!journeyCachedBounds.length) measureStageBounds();
+
+      const focalDocY = window.scrollY + window.innerHeight * 0.44;
+      const hysteresis = 36;
+      const first = journeyCachedBounds[0];
+      const last = journeyCachedBounds[journeyCachedBounds.length - 1];
+
+      if (focalDocY <= first.top) {
+        setJourneyStage(0);
+        return;
+      }
+      if (focalDocY >= last.bottom) {
+        setJourneyStage(journeyCachedBounds.length - 1);
+        return;
       }
 
-      // Continuous subtle upward glide of the text over the image as user scrolls down
-      if (!prefersReducedMotion) window.addEventListener('scroll', () => {
-        if (!heroSection || currentView !== 'overview') return;
-        const scrollY = window.scrollY;
-        const heroHeight = heroSection.offsetHeight;
+      const current = journeyCachedBounds[journeyActiveStageIndex];
+      if (focalDocY >= current.top - hysteresis && focalDocY <= current.bottom + hysteresis) {
+        return;
+      }
 
-        if (scrollY <= heroHeight) {
-          const progress = Math.min(scrollY / heroHeight, 1);
-          if (heroBgPhoto) {
-            heroBgPhoto.style.transform = `translateY(${scrollY * 0.18}px) scale(${1 + progress * 0.04})`;
-          }
-          if (heroCopyBlock && heroCopyBlock.classList.contains('is-visible')) {
-            heroCopyBlock.style.transform = `translateY(${-scrollY * 0.12}px)`;
-          }
+      let bestIndex = journeyActiveStageIndex;
+      let bestDistance = Infinity;
+      for (let i = 0; i < journeyCachedBounds.length; i++) {
+        const b = journeyCachedBounds[i];
+        if (focalDocY >= b.top && focalDocY <= b.bottom) {
+          bestIndex = i;
+          break;
         }
-      }, { passive: true });
-    })();
-  
+        const center = (b.top + b.bottom) * 0.5;
+        const dist = Math.abs(center - focalDocY);
+        if (dist < bestDistance) {
+          bestDistance = dist;
+          bestIndex = i;
+        }
+      }
+      setJourneyStage(bestIndex);
+    };
+
+    const scheduleScrollCheck = () => {
+      if (!journeyRafId) {
+        journeyRafId = window.requestAnimationFrame(evaluateScrollStage);
+      }
+    };
+
+    const handleResize = () => {
+      measureStageBounds();
+      scheduleScrollCheck();
+    };
+
+    window.addEventListener('scroll', scheduleScrollCheck, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('load', handleResize, { once: true });
+
+    const activateManualStage = (index) => {
+      journeyManualLockUntil = Date.now() + 550;
+      setJourneyStage(index);
+      const isDesktopOrTablet = !window.matchMedia('(max-width: 52rem)').matches;
+      if (isDesktopOrTablet && stageItems[index]) {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        stageItems[index].scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'center'
+        });
+      }
+    };
+
+    stageItems.forEach((item) => {
+      const idx = Number(item.dataset.journeyIndex);
+      item.addEventListener('click', () => activateManualStage(idx));
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateManualStage(idx);
+        }
+      });
+    });
+
+    container._measureJourneyBounds = measureStageBounds;
+    journeyMounted = true;
+    scheduleScrollCheck();
+  }
+
+  function selectJourneyVertical(v) {
+    currentJourneyVertical = journeyData[v] ? v : 'cafe';
+    document.querySelectorAll('.j-v-tab').forEach((btn) => {
+      btn.setAttribute('aria-pressed', 'false');
+    });
+    const activeBtn = document.getElementById(`j-tab-${currentJourneyVertical}`);
+    if (activeBtn) {
+      activeBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    const container = document.getElementById('journey-steps-container');
+    if (!container) return;
+    const steps =
+      (currentLang === 'bn' ? journeyDataBn[currentJourneyVertical] : journeyData[currentJourneyVertical]) ||
+      journeyData.cafe;
+    const visuals = journeyVisualsByVertical[currentJourneyVertical] || journeyVisualsByVertical.cafe;
+    const checkpointText = (i18n[currentLang] && i18n[currentLang].journey_human_checkpoint) || 'Human approval checkpoint';
+
+    if (!journeyMounted) {
+      mountJourneyDom(steps, visuals, checkpointText);
+      return;
+    }
+
+    // Update in place — preserves scroll position and avoids DOM teardown flash
+    const imageLayers = container.querySelectorAll('.journey-visual__image');
+    visuals.forEach((img, idx) => {
+      if (imageLayers[idx]) {
+        imageLayers[idx].src = img.src;
+        imageLayers[idx].alt = img.alt;
+      }
+    });
+
+    const stageItems = container.querySelectorAll('.journey-stage');
+    steps.forEach((step, idx) => {
+      const item = stageItems[idx];
+      if (!item) return;
+      const kicker = item.querySelector('.journey-stage-kicker');
+      const heading = item.querySelector('h3');
+      const desc = item.querySelector('p');
+      const foot = item.querySelector('.journey-stage-foot');
+      if (kicker) kicker.textContent = step.step;
+      if (heading) heading.textContent = step.title;
+      if (desc) desc.textContent = step.desc;
+      if (foot) foot.textContent = checkpointText;
+    });
+
+    if (typeof container._measureJourneyBounds === 'function') {
+      container._measureJourneyBounds();
+    }
+  }
+
+  // Setup Section: Interactive Source Resolution with real confirmation state
+  function applyConflictConfirmationCopy(choice) {
+    const langStrings = i18n[currentLang] || i18n.en;
+    const flag = document.getElementById('conflict-status-flag');
+    const warnIcon = document.getElementById('conflict-icon-warn');
+    const okIcon = document.getElementById('conflict-icon-ok');
+    const flagText = document.getElementById('conflict-status-text');
+    const note = document.getElementById('conflict-status-note');
+    if (flag) flag.classList.add('is-confirmed');
+    if (warnIcon) warnIcon.classList.add('hidden');
+    if (okIcon) okIcon.classList.remove('hidden');
+    if (flagText) flagText.textContent = langStrings.sec7_flag_confirmed;
+    if (note) {
+      note.textContent = choice === 'B' ? langStrings.sec7_resolved_b : langStrings.sec7_resolved_a;
+    }
+    refreshIcons();
+  }
+
+  function resolveConflict(choice) {
+    selectedConflictChoice = choice;
+    const optA = document.getElementById('conflict-opt-a');
+    const optB = document.getElementById('conflict-opt-b');
+    if (!optA || !optB) return;
+
+    const pickA = choice === 'A';
+    optA.classList.toggle('is-selected', pickA);
+    optB.classList.toggle('is-selected', !pickA);
+    optA.setAttribute('aria-pressed', pickA ? 'true' : 'false');
+    optB.setAttribute('aria-pressed', pickA ? 'false' : 'true');
+
+    applyConflictConfirmationCopy(choice);
+  }
+
+  // FAQ Accordion — smooth grid-template-rows reveal synced with + icon
+  function toggleFaq(id) {
+    const drawer = document.getElementById(`faq-ans-${id}`);
+    const button = document.querySelector(`[aria-controls="faq-ans-${id}"]`);
+    if (!drawer) return;
+    const item = drawer.closest('.mboot-faq__item');
+    const willOpen = item ? !item.classList.contains('is-open') : true;
+    if (item) item.classList.toggle('is-open', willOpen);
+    if (button) button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  // Modal Controls + smooth enter/exit + Escape key & focus restoration
+  let lastModalTrigger = null;
+
+  function openModal(type) {
+    lastModalTrigger = document.activeElement;
+    const modal = document.getElementById('app-modal');
+    const bookingView = document.getElementById('modal-booking-view');
+    const demoView = document.getElementById('modal-demo-view');
+    const successBox = document.getElementById('booking-success');
+    if (!modal) return;
+
+    modal.classList.remove('hidden');
+    if (successBox) successBox.classList.add('hidden');
+
+    if (type === 'demo') {
+      if (bookingView) bookingView.classList.add('hidden');
+      if (demoView) demoView.classList.remove('hidden');
+    } else {
+      if (demoView) demoView.classList.add('hidden');
+      if (bookingView) bookingView.classList.remove('hidden');
+    }
+
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+    const closeBtn = modal.querySelector('.mboot-modal__close');
+    if (closeBtn) closeBtn.focus();
+    refreshIcons();
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('app-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(
+      () => {
+        modal.classList.add('hidden');
+      },
+      reduced ? 0 : 180
+    );
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+      lastModalTrigger.focus();
+    }
+  }
+
+  function submitBooking(e) {
+    e.preventDefault();
+    const successBox = document.getElementById('booking-success');
+    if (successBox) successBox.classList.remove('hidden');
+    refreshIcons();
+  }
+
+  const modalEl = document.getElementById('app-modal');
+  if (modalEl) {
+    modalEl.addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('app-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    }
+  });
+
+  // Expose handlers on window for React JSX bindings
+  window.switchView = switchView;
+  window.navigateToSection = navigateToSection;
+  window.selectApproachStage = selectApproachStage;
+  window.setLanguage = setLanguage;
+  window.selectVertical = selectVertical;
+  window.signHeroApproval = signHeroApproval;
+  window.resetHeroApproval = resetHeroApproval;
+  window.selectJourneyVertical = selectJourneyVertical;
+  window.resolveConflict = resolveConflict;
+  window.toggleFaq = toggleFaq;
+  window.openModal = openModal;
+  window.closeModal = closeModal;
+  window.submitBooking = submitBooking;
+  window.toggleCardFlip = toggleCardFlip;
+  window.toggleFlipAllCards = toggleFlipAllCards;
+  window.jumpToFeatureCard = jumpToFeatureCard;
+  window.filterFeatures = filterFeatures;
+  window.searchFeatures = searchFeatures;
+  window.resetFeatureFilters = resetFeatureFilters;
+
+  // Initialize page state
+  setLanguage('en');
+  selectVertical('cafe');
+  selectApproachStage(0);
+  renderFeaturesInventory();
+  refreshIcons();
+})();
