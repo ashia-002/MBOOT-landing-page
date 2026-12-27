@@ -38,7 +38,8 @@ export default function LandingHeader() {
 
         <div className="mboot-nav-destinations" aria-label="Page sections">
           <button type="button" className="mboot-nav-link" onClick={() => window.navigateToSection('how-it-works')} data-i18n="nav_how">How it works</button>
-          <button type="button" className="mboot-nav-link" onClick={() => window.navigateToSection('verticals-anchor')} data-i18n="nav_verticals">Verticals</button>
+          <button type="button" className="mboot-nav-link" onClick={() => window.navigateToSection('modules')} data-i18n="nav_workspace">Workspace</button>
+          <button type="button" className="mboot-nav-link" onClick={() => window.navigateToSection('security')} data-i18n="nav_control">Control</button>
           <button type="button" className="mboot-nav-link" onClick={() => window.navigateToSection('faq')} data-i18n="nav_pilot_faq">Pilot &amp; FAQ</button>
         </div>
 
@@ -71,12 +72,23 @@ export default function LandingHeader() {
                 type="button"
                 className="mboot-mobile-menu__item"
                 onClick={(event) => {
-                  window.navigateToSection('verticals-anchor');
+                  window.navigateToSection('modules');
                   event.currentTarget.closest('details').open = false;
                 }}
-                data-i18n="nav_verticals"
+                data-i18n="nav_workspace"
               >
-                Verticals
+                Workspace
+              </button>
+              <button
+                type="button"
+                className="mboot-mobile-menu__item"
+                onClick={(event) => {
+                  window.navigateToSection('security');
+                  event.currentTarget.closest('details').open = false;
+                }}
+                data-i18n="nav_control"
+              >
+                Control
               </button>
               <button
                 type="button"

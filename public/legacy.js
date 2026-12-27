@@ -137,6 +137,19 @@
     }
   ];
 
+  const featureChaptersBn = [
+    {
+      group: 'platform',
+      title: 'অধ্যায় ০১: প্ল্যাটফর্ম ভিত্তি, গভর্ন্যান্স ও কর্মীদের কর্মক্ষেত্র',
+      meta: 'ক্ষেত্র A, B ও C'
+    },
+    {
+      group: 'office',
+      title: 'অধ্যায় ০২: ব্যবসায়িক জ্ঞান, কার্যক্রম ও ওয়েব উপস্থিতি',
+      meta: 'ক্ষেত্র D, E ও F'
+    }
+  ];
+
   const featureCategories = [
     {
       code: 'A',
@@ -228,7 +241,103 @@
     }
   ];
 
+  const featureCategoriesBn = [
+    {
+      code: 'A',
+      group: 'platform',
+      eyebrow: 'ভিত্তি',
+      shortTitle: 'MBOOT প্ল্যাটফর্ম',
+      title: 'MBOOT প্ল্যাটফর্ম: সমন্বিত ভিত্তি',
+      subtitle: 'ব্যবসাভিত্তিক কর্মক্ষেত্র, টেন্যান্ট প্রেক্ষাপট ও সক্রিয় অ্যাপ্লিকেশন',
+      photo: '/figure/journey/travel-2.jpg',
+      items: [
+        { name: 'ব্যবসাভিত্তিক আলাদা কর্মক্ষেত্র', desc: 'প্রতিটি প্রতিষ্ঠান নিজস্ব ব্যবসায়িক তথ্য, ব্যবহারকারী ও সক্রিয় অ্যাপ্লিকেশনসহ আলাদা টেন্যান্ট প্রসঙ্গে পরিচালিত হয়।' },
+        { name: 'সমন্বিত প্ল্যাটফর্ম সেবা', desc: 'একটি ঐক্যবদ্ধ প্ল্যাটফর্ম Command Center, AI অর্কেস্ট্রেশন ও সংযুক্ত ব্যবসায়িক অ্যাপ্লিকেশনকে এক কর্মক্ষেত্রে নিয়ে আসে।' },
+        { name: 'টেন্যান্ট কনফিগারেশন', desc: 'ব্র্যান্ডিং, ভূমিকা, নীতিমালা এবং অ্যাপ্লিকেশন অ্যাক্সেস আপনার ব্যবসার কাজের ধরন অনুযায়ী সাজানো হয়।' },
+        { name: 'সংযুক্ত অ্যাপ্লিকেশন', desc: 'ERPNext এবং বাহ্যিক ব্যবসায়িক অ্যাপ্লিকেশনগুলো নিজস্ব পরিচয় বজায় রেখেই সরাসরি আপনার টেন্যান্ট কর্মক্ষেত্রে যুক্ত হয়।' }
+      ]
+    },
+    {
+      code: 'B',
+      group: 'platform',
+      eyebrow: 'গভর্ন্যান্স',
+      shortTitle: 'বিশ্বাস ও অনুমোদন',
+      title: 'বিশ্বাস, অনুমতি ও অনুমোদন',
+      subtitle: 'নীতিমালা যাচাই, ভূমিকাভিত্তিক অ্যাক্সেস ও মানুষের পর্যালোচিত সিদ্ধান্ত',
+      photo: '/figure/security-permissions.jpg',
+      items: [
+        { name: 'ভূমিকাভিত্তিক অনুমতি', desc: 'প্রতিটি টিম সদস্যের অ্যাক্সেস তাদের নির্ধারিত ভূমিকা এবং কর্মক্ষেত্রের অনুমতি নীতিমালা দ্বারা নিয়ন্ত্রিত হয়।' },
+        { name: 'এজেন্টের পরিবর্তনে মানব অনুমোদন', desc: 'MBOOT প্রস্তাবিত ব্যবসায়িক আপডেট প্রস্তুত করে এবং গুরুত্বপূর্ণ পরিবর্তন কার্যকর করার আগে অনুমোদিত ব্যক্তির স্বাক্ষরের জন্য অপেক্ষায় রাখে।' },
+        { name: 'নীতি ও নিরাপত্তা যাচাই', desc: 'MBOOT Core নীতিমালা যাচাই, প্রম্পট-ইনজেকশন স্ক্যানিং, ব্যক্তিগত তথ্য সুরক্ষা এবং ডিফল্ট-বাই-ডিনাই টুল অ্যাক্সেস নিশ্চিত করে।' },
+        { name: 'স্বাক্ষরিত অনুমোদন রেকর্ড', desc: 'স্বাক্ষরিত অনুমোদন রেকর্ড প্রতিটি অনুমোদিত ব্যবসায়িক সিদ্ধান্তের যাচাইযোগ্য অডিট লগ সংরক্ষণ করে।' }
+      ]
+    },
+    {
+      code: 'C',
+      group: 'platform',
+      eyebrow: 'কর্মক্ষেত্র',
+      shortTitle: 'কমান্ড সেন্টার',
+      title: 'MBOOT Command Center',
+      subtitle: 'কর্মী, AI সহায়তা ও অনুমোদন পর্যালোচনার কেন্দ্রীয় কর্মক্ষেত্র',
+      photo: '/figure/journey/cafe-5.jpg',
+      items: [
+        { name: 'কেন্দ্রীয় কর্মক্ষেত্র', desc: 'একটি ব্রাউজারভিত্তিক কমান্ড হাব টেন্যান্ট নেভিগেশন, সংযুক্ত অ্যাপ্লিকেশন ও দৈনন্দিন কর্মীদের টুলগুলোকে একত্রে রাখে।' },
+        { name: 'অনুমোদন তালিকা', desc: 'ম্যানেজার ও মালিকেরা এক স্পষ্ট দৃশ্যেই প্রস্তুতকৃত কার্যক্রম পর্যালোচনা, অনুমোদন বা প্রত্যাখ্যান করতে পারেন।' },
+        { name: 'কর্মীদের জন্য AI সহকারী', desc: 'MBOOT Agent কর্মীদের লাইভ ব্যবসায়িক প্রেক্ষাপট থেকে রেকর্ড খুঁজতে, উত্তর তৈরি করতে এবং আপডেট প্রস্তুত করতে সাহায্য করে।' },
+        { name: 'ভয়েস ও ডেস্ক চ্যানেল', desc: 'বিল্ট-ইন কল-নাউ ভয়েস ও ডেস্ক সাপোর্ট চ্যানেল টিমের যোগাযোগ এবং গ্রাহকের অনুরোধকে এক জায়গায় রাখে।' }
+      ]
+    },
+    {
+      code: 'D',
+      group: 'office',
+      eyebrow: 'জ্ঞানভান্ডার',
+      shortTitle: 'ব্যবসায়িক জ্ঞান',
+      title: 'ব্যবসায়িক তথ্য ও জ্ঞানভান্ডার',
+      subtitle: 'কর্মীদের সঠিক উত্তরের জন্য অনুমোদিত ব্যবসায়িক তথ্য ব্যবহার করুন',
+      photo: '/figure/journey/retail-2.jpg',
+      items: [
+        { name: 'ব্যবসার প্রেক্ষাপট', desc: 'MBOOT আপনার মেনু, মূল্যতালিকা, নীতিমালা ও সংযুক্ত রেকর্ড ব্যবহার করে, যাতে কর্মীরা তাৎক্ষণিক সঠিক উত্তর পান।' },
+        { name: 'জ্ঞান অনুসন্ধান', desc: 'বিল্ট-ইন ভেক্টর সার্চ আপনার অনুমোদিত ব্যবসায়িক নথি খুঁজে সঠিক উৎস রেফারেন্সসহ তথ্য দেখায়।' },
+        { name: 'উৎসনির্ভর উত্তর', desc: 'প্রতিটি উত্তর আপনার যাচাইকৃত রেকর্ডের ওপর ভিত্তি করে তৈরি হয় এবং জটিল ক্ষেত্রে অনুমান না করে সরাসরি কর্মীদের কাছে হস্তান্তর করে।' }
+      ]
+    },
+    {
+      code: 'E',
+      group: 'office',
+      eyebrow: 'কার্যক্রম',
+      shortTitle: 'ব্যবসায়িক কার্যক্রম',
+      title: 'ব্যবসায়িক কার্যক্রম: ERPNext ও ট্রাভেল কর্মপ্রবাহ',
+      subtitle: 'ব্যবসায়িক রেকর্ড, ট্রাভেল প্যাকেজ, যাত্রা ও বুকিং ব্যবস্থাপনা',
+      photo: '/figure/journey/restaurant-4.jpg',
+      items: [
+        { name: 'ERPNext ব্যাক অফিস', desc: 'আপনার সংযুক্ত ERPNext অ্যাপের মাধ্যমে সরাসরি হিসাবরক্ষণ, ইনভেন্টরি, সেলস অর্ডার ও ব্যবসায়িক রেকর্ড পরিচালনা করুন।' },
+        { name: 'ট্রাভেল কার্যক্রম', desc: 'ট্রাভেল প্যাকেজ, যাত্রা, নির্ভুল কোটেশন, বুকিং রেকর্ড ও প্রয়োজনীয় ভ্রমণ নথি এক জায়গা থেকেই পরিচালনা করুন।' },
+        { name: 'মানব পর্যালোচিত আপডেট', desc: 'আর্থিক বা পরিচালন রেকর্ডে এজেন্টের প্রতিটি প্রস্তাবিত পরিবর্তন পোস্ট হওয়ার আগে আপনার অনুমোদন ধাপ অতিক্রম করে।' },
+        { name: 'সমন্বিত কাউন্টার ও POS', desc: 'ব্যাক-অফিস ইনভেন্টরি ও হিসাবের সাথে দৈনিক অর্ডার, রসিদ এবং শিফট হিসাব মিলানো সমন্বয় করুন।' }
+      ]
+    },
+    {
+      code: 'F',
+      group: 'office',
+      eyebrow: 'ওয়েব উপস্থিতি',
+      shortTitle: 'ব্যবসায়িক ওয়েবসাইট',
+      title: 'পাবলিক ব্যবসায়িক ওয়েবসাইট',
+      subtitle: 'অনলাইনে আপনার সেবা, অফার ও ব্যবসার তথ্য উপস্থাপন করুন',
+      photo: '/figure/journey/retail-1.jpg',
+      items: [
+        { name: 'পাবলিক তথ্য পেজ', desc: 'অনলাইনে সরাসরি গ্রাহকদের সামনে আপনার সেবা, সিজনাল অফার, যোগাযোগের তথ্য ও সহায়তা পেজ তুলে ধরুন।' },
+        { name: 'টেন্যান্টভিত্তিক কনটেন্ট', desc: 'আপনার পাবলিক পেজগুলো কর্মক্ষেত্রের ব্র্যান্ডিং, অফার ও পরিচালন তথ্যের সাথে সামঞ্জস্যপূর্ণ রাখুন।' },
+        { name: 'সরাসরি অনুসন্ধান হস্তান্তর', desc: 'ওয়েবসাইট থেকে আসা গ্রাহকদের প্রশ্ন পূর্ণ ব্যবসায়িক প্রেক্ষাপটসহ সরাসরি আপনার টিমের কর্মক্ষেত্রে পাঠান।' }
+      ]
+    }
+  ];
+
+  function getFeatureStrings() {
+    return i18n[currentLang] || i18n.en;
+  }
+
   function renderCapabilityCard(cat, q) {
+    const langStrings = getFeatureStrings();
     const matchingItems = q
       ? cat.items.filter(
           (it) =>
@@ -237,9 +346,11 @@
             cat.title.toLowerCase().includes(q)
         )
       : cat.items;
+    const itemsToRender = matchingItems.length > 0 ? matchingItems : cat.items;
     const isExpanded = q.length > 0 || allCardsExpanded;
     const expandedClass = isExpanded ? 'is-expanded' : '';
-    const cueLabel = isExpanded ? 'Hide details' : 'Explore details';
+    const cueLabel = isExpanded ? langStrings.cap_hide_details : langStrings.cap_explore_details;
+    const itemPunct = currentLang === 'bn' ? '।' : '.';
 
     return `
       <article id="feature-card-${cat.code}" class="capability-card ${expandedClass}">
@@ -256,7 +367,7 @@
 
           <span class="capability-card__body">
             <span class="capability-card-top">
-              <span class="capability-category">Area ${cat.code} &mdash; ${cat.eyebrow}</span>
+              <span class="capability-category">${langStrings.cap_area_prefix} ${cat.code} &mdash; ${cat.eyebrow}</span>
               <span class="capability-card-open">
                 <span class="capability-card-open-label">${cueLabel}</span>
                 <i data-lucide="chevron-down" aria-hidden="true"></i>
@@ -272,7 +383,7 @@
               <span id="feature-details-${cat.code}" class="capability-card__drawer">
                 <span class="capability-card__drawer-inner">
                   <ul class="capability-detail-list">
-                    ${matchingItems.map((item) => `<li><strong>${item.name}.</strong> ${item.desc}</li>`).join('')}
+                    ${itemsToRender.map((item) => `<li><strong>${item.name}${itemPunct}</strong> ${item.desc}</li>`).join('')}
                   </ul>
                 </span>
               </span>
@@ -288,18 +399,25 @@
     const emptyState = document.getElementById('features-empty-state');
     if (!grid || !emptyState) return;
     const q = featureSearchQuery.trim().toLowerCase();
+    const activeCategories = currentLang === 'bn' ? featureCategoriesBn : featureCategories;
+    const activeChapters = currentLang === 'bn' ? featureChaptersBn : featureChapters;
 
-    const filtered = featureCategories.filter((cat) => {
+    const filtered = activeCategories.filter((cat, idx) => {
       const matchesGroup = activeFeatureGroup === 'all' || cat.group === activeFeatureGroup;
       if (!matchesGroup) return false;
       if (!q) return true;
+      const enCat = featureCategories[idx] || cat;
       const inTitle =
         cat.title.toLowerCase().includes(q) ||
         cat.shortTitle.toLowerCase().includes(q) ||
-        cat.code.toLowerCase() === q;
-      const inItems = cat.items.some(
-        (it) => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)
-      );
+        cat.subtitle.toLowerCase().includes(q) ||
+        cat.eyebrow.toLowerCase().includes(q) ||
+        cat.code.toLowerCase() === q ||
+        enCat.title.toLowerCase().includes(q) ||
+        enCat.shortTitle.toLowerCase().includes(q);
+      const inItems =
+        cat.items.some((it) => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)) ||
+        enCat.items.some((it) => it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q));
       return inTitle || inItems;
     });
 
@@ -311,7 +429,7 @@
 
     emptyState.classList.add('hidden');
 
-    const chaptersHtml = featureChapters
+    const chaptersHtml = activeChapters
       .map((chapter) => {
         const chapterItems = filtered.filter((cat) => cat.group === chapter.group);
         if (chapterItems.length === 0) return '';
@@ -335,11 +453,12 @@
 
   function setCardExpanded(card, expanded) {
     if (!card) return;
+    const langStrings = getFeatureStrings();
     card.classList.toggle('is-expanded', expanded);
     const trigger = card.querySelector('.capability-card__trigger');
     if (trigger) trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     const label = card.querySelector('.capability-card-open-label');
-    if (label) label.textContent = expanded ? 'Hide details' : 'Explore details';
+    if (label) label.textContent = expanded ? langStrings.cap_hide_details : langStrings.cap_explore_details;
   }
 
   function toggleCardFlip(code) {
@@ -351,14 +470,16 @@
     const cards = [...document.querySelectorAll('.capability-card')];
     const allOpen = cards.length > 0 && cards.every((c) => c.classList.contains('is-expanded'));
     allCardsExpanded = allOpen;
+    const langStrings = getFeatureStrings();
     const btn = document.getElementById('btn-flip-all');
-    if (btn) btn.textContent = allCardsExpanded ? 'Collapse all' : 'Expand all';
+    if (btn) btn.textContent = allCardsExpanded ? langStrings.cap_collapse_all : langStrings.cap_expand_all;
   }
 
   function toggleFlipAllCards() {
     allCardsExpanded = !allCardsExpanded;
+    const langStrings = getFeatureStrings();
     const btn = document.getElementById('btn-flip-all');
-    if (btn) btn.textContent = allCardsExpanded ? 'Collapse all' : 'Expand all';
+    if (btn) btn.textContent = allCardsExpanded ? langStrings.cap_collapse_all : langStrings.cap_expand_all;
     document.querySelectorAll('.capability-card').forEach((card) => {
       setCardExpanded(card, allCardsExpanded);
     });
@@ -393,8 +514,9 @@
   function resetFeatureFilters() {
     featureSearchQuery = '';
     allCardsExpanded = false;
+    const langStrings = getFeatureStrings();
     const expandBtn = document.getElementById('btn-flip-all');
-    if (expandBtn) expandBtn.textContent = 'Expand all';
+    if (expandBtn) expandBtn.textContent = langStrings.cap_expand_all;
     const searchInput = document.getElementById('feature-search-input');
     if (searchInput) searchInput.value = '';
     filterFeatures('all');
@@ -408,7 +530,9 @@
       nav_menu: 'Menu',
       nav_all_features: 'Explore capabilities',
       nav_how: 'How it works',
+      nav_workspace: 'Workspace',
       nav_verticals: 'Verticals',
+      nav_control: 'Control',
       nav_pilot_faq: 'Pilot & FAQ',
       cta_primary: 'Book a free setup call',
       cta_secondary: 'Watch the 2-minute demo',
@@ -578,6 +702,29 @@
       cap_back: 'Back to Overview',
       cap_title: 'Inside the MBOOT platform',
       cap_lead: 'Six connected areas bringing together your multi-tenant workspace, governance, staff tools, business knowledge, back-office operations, and public web presence.',
+      cap_jump_a: 'MBOOT Platform',
+      cap_jump_b: 'Governance & Approvals',
+      cap_jump_c: 'Command Center',
+      cap_jump_d: 'Business Knowledge',
+      cap_jump_e: 'ERPNext & Operations',
+      cap_jump_f: 'Business Website',
+      cap_browser_title: 'Explore MBOOT',
+      cap_browser_sub: 'A closer look at the capabilities behind your business workspace.',
+      cap_filter_all: 'All capabilities',
+      cap_filter_platform: 'Platform & governance',
+      cap_filter_office: 'Business workspace',
+      cap_search_label: 'Search MBOOT capabilities',
+      cap_search_placeholder: 'Search capabilities, travel...',
+      cap_expand_all: 'Expand all',
+      cap_collapse_all: 'Collapse all',
+      cap_explore_details: 'Explore details',
+      cap_hide_details: 'Hide details',
+      cap_area_prefix: 'Area',
+      cap_empty_title: 'No matching capabilities found',
+      cap_empty_sub: 'Try clearing your search or viewing all capabilities.',
+      cap_reset_filters: 'Reset filters',
+      cap_close_title: 'Want to see how MBOOT fits your business?',
+      cap_close_desc: 'We configure the workspace around your business and onboard using your menus, price lists, policies, or brochures.',
       footer_tagline: 'Your business, booted.',
       footer_control: 'Control & Trust'
     },
@@ -587,7 +734,9 @@
       nav_menu: 'মেনু',
       nav_all_features: 'প্ল্যাটফর্ম সক্ষমতা',
       nav_how: 'কীভাবে কাজ করে',
+      nav_workspace: 'কর্মক্ষেত্র',
       nav_verticals: 'ব্যবসার ধরন',
+      nav_control: 'নিয়ন্ত্রণ',
       nav_pilot_faq: 'অনবোর্ডিং ও প্রশ্নোত্তর',
       cta_primary: 'ফ্রি সেটআপ কল বুক করুন',
       cta_secondary: '২ মিনিটের ডেমো দেখুন',
@@ -757,6 +906,29 @@
       cap_back: 'ওভারভিউতে ফিরুন',
       cap_title: 'MBOOT প্ল্যাটফর্মের ভেতরে',
       cap_lead: 'ছয়টি সংযুক্ত ক্ষেত্র, যা আপনার মাল্টি-টেন্যান্ট কর্মক্ষেত্র, গভর্ন্যান্স, কর্মীদের টুল, ব্যবসায়িক জ্ঞান, ব্যাক-অফিস অপারেশন এবং পাবলিক ওয়েব উপস্থিতিকে একত্র করে।',
+      cap_jump_a: 'MBOOT প্ল্যাটফর্ম',
+      cap_jump_b: 'গভর্ন্যান্স ও অনুমোদন',
+      cap_jump_c: 'কমান্ড সেন্টার',
+      cap_jump_d: 'ব্যবসায়িক জ্ঞান',
+      cap_jump_e: 'ERPNext ও কার্যক্রম',
+      cap_jump_f: 'ব্যবসায়িক ওয়েবসাইট',
+      cap_browser_title: 'MBOOT ঘুরে দেখুন',
+      cap_browser_sub: 'আপনার ব্যবসায়িক কর্মক্ষেত্রের পেছনের সক্ষমতাগুলো আরও কাছ থেকে দেখুন।',
+      cap_filter_all: 'সব সক্ষমতা',
+      cap_filter_platform: 'প্ল্যাটফর্ম ও গভর্ন্যান্স',
+      cap_filter_office: 'ব্যবসায়িক কর্মক্ষেত্র',
+      cap_search_label: 'MBOOT সক্ষমতা খুঁজুন',
+      cap_search_placeholder: 'সক্ষমতা, ট্রাভেল বা অনুমোদন খুঁজুন...',
+      cap_expand_all: 'সবগুলো খুলুন',
+      cap_collapse_all: 'সবগুলো বন্ধ করুন',
+      cap_explore_details: 'বিস্তারিত দেখুন',
+      cap_hide_details: 'বিস্তারিত লুকান',
+      cap_area_prefix: 'ক্ষেত্র',
+      cap_empty_title: 'কোনো মিল পাওয়া যায়নি',
+      cap_empty_sub: 'অনুসন্ধান মুছে ফেলুন অথবা সব সক্ষমতা দেখুন।',
+      cap_reset_filters: 'ফিল্টার রিসেট করুন',
+      cap_close_title: 'দেখতে চান MBOOT আপনার ব্যবসার সাথে কীভাবে মানিয়ে নেয়?',
+      cap_close_desc: 'আমরা আপনার ব্যবসার ধরন অনুযায়ী কর্মক্ষেত্র সাজাই এবং আপনার মেনু, মূল্যতালিকা, নীতিমালা বা ব্রোশিওর দিয়ে অনবোর্ডিং সম্পন্ন করি।',
       footer_tagline: 'আপনার ব্যবসা, বুটেড।',
       footer_control: 'নিয়ন্ত্রণ ও বিশ্বাস'
     }
@@ -1011,6 +1183,18 @@
       }
     });
 
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (i18n[lang] && i18n[lang][key]) {
+        el.setAttribute('placeholder', i18n[lang][key]);
+      }
+    });
+
+    const expandAllBtn = document.getElementById('btn-flip-all');
+    if (expandAllBtn && i18n[lang]) {
+      expandAllBtn.textContent = allCardsExpanded ? i18n[lang].cap_collapse_all : i18n[lang].cap_expand_all;
+    }
+
     if (selectedConflictChoice) {
       applyConflictConfirmationCopy(selectedConflictChoice);
     }
@@ -1018,6 +1202,7 @@
     selectApproachStage(activeApproachIndex);
     applyHeroScenarioContent(currentVertical);
     selectJourneyVertical(currentJourneyVertical);
+    renderFeaturesInventory();
   }
 
   function applyHeroScenarioContent(v) {
