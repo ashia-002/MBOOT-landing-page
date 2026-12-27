@@ -1,136 +1,168 @@
-/* MBOOT Design Tokens · Coffee Bean, Porcelain, Celadon, Vanilla Custard & Atomic Tangerine */
+/* MBOOT Design Tokens · Cerulean, Tropical Teal, Light Yellow, Soft Apricot & Vibrant Coral */
 :root {
-  /* Core MBOOT Hybrid Brand Palette */
-  --coffee-bean: #261C15;
-  --porcelain: #F7F7F2;
-  --celadon: #BCD8C1;
-  --vanilla-custard: #D6DBB2;
-  --atomic-tangerine: #E57A44;
+  /* Core MBOOT Exploration Brand Palette */
+  --cerulean: #0081A7;
+  --tropical-teal: #00AFB9;
+  --light-yellow: #FDFCDC;
+  --soft-apricot: #FED9B7;
+  --vibrant-coral: #F07167;
 
-  /* Derived Functional Tones (High-Contrast Extensions strictly from the 5-colour palette) */
-  --tangerine-hover: #EE8C5B;
-  --tangerine-soft: rgba(229, 122, 68, 0.34);
-  --tangerine-light-ink: #8C330A;
-  --tangerine-on-bg-ink: #1E1510;
-  --tangerine-on-bg-ink-2: #261C15;
-  --celadon-hover: #CEE4D2;
-  --celadon-ink: #254A32;
-  --celadon-tint-bg: #E7F1E9;
-  --celadon-tint-border: rgba(37, 74, 50, 0.28);
-  --custard-deep: #C7CCA2;
-  --coffee-ink-2: #43342A;
-  --coffee-muted: #5F4E42;
+  /* Derived High-Contrast Tones (strictly anchored to the 5-colour palette) */
+  --cerulean-deep: #033140;
+  --cerulean-deeper: #022936;
+  --cerulean-darkest: #02212B;
+  --cerulean-control: #054457;
+  --cerulean-pilot: #034C63;
+  --cerulean-editorial: #006B8C;
+  --cerulean-ink: #005B75;
+  --cerulean-ink-2: #244E5C;
+  --cerulean-muted: #3B626E;
 
-  /* Dark Coffee Bean Canvas & Balanced Neutral-Espresso Surfaces (never muddy brown) */
-  --color-slate: var(--coffee-bean);
-  --color-slate-2: #2D241E;
-  --color-slate-3: #362C25;
-  --color-slate-deep: #1C1510;
-  --color-slate-ink: var(--porcelain);
-  --color-slate-ink-2: #E2DDD6;
-  --color-slate-muted: #BAB0A5;
-  --color-slate-rule: rgba(247, 247, 242, 0.13);
-  --color-slate-rule-strong: rgba(247, 247, 242, 0.24);
+  --teal-mist: #DCEFF0;
+  --teal-bright: #4AD1D9;
+  --teal-hover: #67DCE3;
+  --teal-ink: #005D63;
+  --teal-tint-bg: #E0F4F5;
+  --teal-tint-border: rgba(0, 93, 99, 0.28);
 
-  /* Light Porcelain Paper, Celadon & Vanilla Custard Surfaces */
-  --color-paper: var(--porcelain);
-  --color-well: var(--vanilla-custard);
-  --color-well-2: var(--custard-deep);
-  --color-celadon-surface: var(--celadon);
-  --color-card: #FCFCF9;
-  --color-ink: var(--coffee-bean);
-  --color-ink-2: var(--coffee-ink-2);
-  --color-muted: var(--coffee-muted);
-  --color-rule: rgba(38, 28, 21, 0.13);
-  --color-rule-strong: rgba(38, 28, 21, 0.25);
+  --apricot-deep: #F3C49B;
+  --coral-hover: #F4867D;
+  --coral-soft: rgba(240, 113, 103, 0.36);
+  --coral-light-ink: #A63329;
+  --coral-on-bg-ink: #02212B;
+  --coral-on-bg-ink-2: #033140;
+
+  /* Legacy Swatch Aliases (colour-only mapping so all existing selectors stay intact) */
+  --coffee-bean: var(--cerulean-deep);
+  --porcelain: var(--light-yellow);
+  --celadon: var(--teal-bright);
+  --vanilla-custard: var(--soft-apricot);
+  --atomic-tangerine: var(--vibrant-coral);
+  --tangerine-hover: var(--coral-hover);
+  --tangerine-soft: var(--coral-soft);
+  --tangerine-light-ink: var(--coral-light-ink);
+  --tangerine-on-bg-ink: var(--coral-on-bg-ink);
+  --tangerine-on-bg-ink-2: var(--coral-on-bg-ink-2);
+  --celadon-hover: var(--teal-hover);
+  --celadon-ink: var(--teal-ink);
+  --celadon-tint-bg: var(--teal-tint-bg);
+  --celadon-tint-border: var(--teal-tint-border);
+  --custard-deep: var(--apricot-deep);
+  --coffee-ink-2: var(--cerulean-ink-2);
+  --coffee-muted: var(--cerulean-muted);
+
+  /* Dark Cerulean Canvas & Layered Oceanic Tonal Variation */
+  --color-slate: var(--cerulean-deep);
+  --color-slate-2: #063C4D;
+  --color-slate-3: #0A4A5E;
+  --color-slate-deep: var(--cerulean-deeper);
+  --color-control-bg: var(--cerulean-control);
+  --color-pilot-bg: var(--cerulean-pilot);
+  --color-slate-ink: var(--light-yellow);
+  --color-slate-ink-2: #E2ECEA;
+  --color-slate-muted: #B0CDD4;
+  --color-slate-rule: rgba(253, 252, 220, 0.14);
+  --color-slate-rule-strong: rgba(253, 252, 220, 0.25);
+
+  /* Light Yellow Paper, Pale Tropical-Teal Mist (Option A) & Soft Apricot Surfaces */
+  --color-paper: var(--light-yellow);
+  --color-well: var(--soft-apricot);
+  --color-well-2: var(--apricot-deep);
+  --color-celadon-surface: var(--teal-mist);
+  --color-card: #FEFEF2;
+  --color-ink: var(--cerulean-deep);
+  --color-ink-2: var(--cerulean-ink-2);
+  --color-muted: var(--cerulean-muted);
+  --color-rule: rgba(3, 49, 64, 0.13);
+  --color-rule-strong: rgba(3, 49, 64, 0.25);
 
   /* Semantic Accents & Signals */
-  --color-accent: var(--coffee-bean);
-  --color-accent-hover: #3B2D23;
-  --color-accent-ink: var(--porcelain);
-  --color-accent-dark-bg: var(--atomic-tangerine);
-  --color-accent-dark-hover: var(--tangerine-hover);
-  --color-accent-dark-ink: var(--tangerine-on-bg-ink);
-  --color-celadon-btn-bg: var(--celadon);
-  --color-celadon-btn-hover: var(--celadon-hover);
-  --color-celadon-btn-ink: var(--coffee-bean);
-  --color-signal-ready: var(--celadon);
-  --color-signal-pending: var(--atomic-tangerine);
-  --color-signal-review-bg: rgba(229, 122, 68, 0.14);
-  --color-signal-review-border: rgba(229, 122, 68, 0.36);
-  --color-signal-review-ink: var(--atomic-tangerine);
-  --color-receipt-border: rgba(188, 216, 193, 0.44);
+  --color-accent: var(--cerulean-editorial);
+  --color-accent-hover: var(--cerulean-ink);
+  --color-accent-ink: var(--light-yellow);
+  --color-accent-dark-bg: var(--vibrant-coral);
+  --color-accent-dark-hover: var(--coral-hover);
+  --color-accent-dark-ink: var(--coral-on-bg-ink);
+  --color-celadon-btn-bg: var(--tropical-teal);
+  --color-celadon-btn-hover: var(--teal-bright);
+  --color-celadon-btn-ink: var(--cerulean-darkest);
+  --color-signal-ready: var(--teal-bright);
+  --color-signal-pending: var(--vibrant-coral);
+  --color-signal-review-bg: rgba(240, 113, 103, 0.15);
+  --color-signal-review-border: rgba(240, 113, 103, 0.40);
+  --color-signal-review-ink: var(--vibrant-coral);
+  --color-receipt-border: rgba(0, 175, 185, 0.48);
 
-  /* Architecture MBOOT Core Focal Surface (Balanced Slate-Olive Espresso + Celadon Edge) */
-  --color-core-bg: #29241E;
-  --color-core-border: rgba(188, 216, 193, 0.44);
-  --color-core-rule: rgba(247, 247, 242, 0.16);
-  --color-core-rule-soft: rgba(247, 247, 242, 0.14);
+  /* Architecture MBOOT Core Focal Surface (Tropical Teal on Deep Cerulean) */
+  --color-core-bg: #034150;
+  --color-core-border: rgba(0, 175, 185, 0.46);
+  --color-core-rule: rgba(253, 252, 220, 0.16);
+  --color-core-rule-soft: rgba(253, 252, 220, 0.14);
 
   /* Subtle Surface & Interactive Tints */
-  --color-link-rule: rgba(38, 28, 21, 0.30);
-  --color-link-rule-light: rgba(188, 216, 193, 0.44);
-  --color-outline-dark-bg: rgba(38, 28, 21, 0.38);
-  --color-outline-dark-hover-border: rgba(247, 247, 242, 0.48);
-  --color-menu-summary-bg: rgba(38, 28, 21, 0.66);
-  --color-demo-tint-1: rgba(28, 21, 16, 0.28);
-  --color-demo-tint-2: rgba(28, 21, 16, 0.36);
-  --color-demo-tint-3: rgba(28, 21, 16, 0.46);
-  --color-demo-tint-4: rgba(28, 21, 16, 0.48);
-  --color-paper-hover: rgba(247, 247, 242, 0.56);
-  --hero-scrim-edge: rgba(38, 28, 21, 0.40);
-  --hero-scrim-mobile-top: rgba(38, 28, 21, 0.86);
-  --hero-scrim-mobile-mid: rgba(38, 28, 21, 0.74);
+  --color-link-rule: rgba(0, 107, 140, 0.34);
+  --color-link-rule-light: rgba(74, 209, 217, 0.48);
+  --color-outline-dark-bg: rgba(3, 49, 64, 0.40);
+  --color-outline-dark-hover-border: rgba(253, 252, 220, 0.50);
+  --color-menu-summary-bg: rgba(3, 49, 64, 0.68);
+  --color-demo-tint-1: rgba(2, 33, 43, 0.28);
+  --color-demo-tint-2: rgba(2, 33, 43, 0.36);
+  --color-demo-tint-3: rgba(2, 33, 43, 0.46);
+  --color-demo-tint-4: rgba(2, 33, 43, 0.48);
+  --color-paper-hover: rgba(253, 252, 220, 0.62);
+  --hero-scrim-edge: rgba(2, 42, 56, 0.40);
+  --hero-scrim-mobile-top: rgba(2, 42, 56, 0.86);
+  --hero-scrim-mobile-mid: rgba(2, 42, 56, 0.72);
 
-  /* Light-Ground Status Tokens (Atomic Tangerine Attention / Celadon Confirmed) */
-  --color-warning-light-bg: #FBF0E9;
-  --color-warning-light-border: rgba(229, 122, 68, 0.36);
-  --color-warning-light-ink: var(--tangerine-light-ink);
-  --color-success-light-bg: var(--celadon-tint-bg);
-  --color-success-light-border: var(--celadon-tint-border);
-  --color-success-light-ink: var(--celadon-ink);
-  --color-selection-bg: rgba(188, 216, 193, 0.42);
-  --color-focus: var(--celadon);
-  --color-focus-light: var(--atomic-tangerine);
+  /* Light-Ground Status Tokens (Vibrant Coral Attention / Tropical Teal Confirmed) */
+  --color-warning-light-bg: #FDECE8;
+  --color-warning-light-border: rgba(240, 113, 103, 0.42);
+  --color-warning-light-ink: var(--coral-light-ink);
+  --color-success-light-bg: var(--teal-tint-bg);
+  --color-success-light-border: var(--teal-tint-border);
+  --color-success-light-ink: var(--teal-ink);
+  --color-selection-bg: rgba(0, 175, 185, 0.28);
+  --color-focus: var(--teal-bright);
+  --color-focus-light: var(--vibrant-coral);
 
-  /* Restrained Smoked-Espresso Glass — Hero Command Center, MBOOT Core & Arch Screen */
-  --glass-bg: rgba(34, 25, 19, 0.68);
-  --glass-bg-deep: rgba(24, 18, 13, 0.84);
-  --glass-bg-nav: rgba(38, 28, 21, 0.92);
-  --glass-topbar: rgba(22, 16, 12, 0.44);
-  --glass-tabs: rgba(22, 16, 12, 0.24);
-  --glass-inspector: rgba(20, 14, 10, 0.36);
-  --glass-statusbar: rgba(20, 14, 10, 0.46);
-  --glass-layer: rgba(247, 247, 242, 0.06);
-  --glass-layer-hover: rgba(247, 247, 242, 0.12);
-  --glass-layer-mint: rgba(188, 216, 193, 0.14);
-  --glass-layer-teal: rgba(188, 216, 193, 0.18);
-  --glass-divider: rgba(247, 247, 242, 0.12);
+  /* Restrained Smoked-Cerulean Glass — Hero Command Center, MBOOT Core & Arch Screen */
+  --glass-bg: rgba(2, 42, 56, 0.66);
+  --glass-bg-deep: rgba(1, 30, 41, 0.84);
+  --glass-bg-nav: rgba(2, 42, 56, 0.91);
+  --glass-topbar: rgba(1, 28, 38, 0.44);
+  --glass-tabs: rgba(1, 28, 38, 0.24);
+  --glass-inspector: rgba(1, 26, 36, 0.36);
+  --glass-statusbar: rgba(1, 26, 36, 0.46);
+  --glass-layer: rgba(253, 252, 220, 0.06);
+  --glass-layer-hover: rgba(253, 252, 220, 0.12);
+  --glass-layer-mint: rgba(0, 175, 185, 0.16);
+  --glass-layer-teal: rgba(0, 175, 185, 0.22);
+  --glass-divider: rgba(253, 252, 220, 0.13);
   --glass-blur: 18px;
-  --glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.18), 0 0 0 1px rgba(247, 247, 242, 0.11);
-  --glass-shadow-soft: 0 32px 72px -24px rgba(14, 9, 6, 0.58), 0 10px 24px -12px rgba(14, 9, 6, 0.34);
+  --glass-ring: inset 0 1px 0 rgba(253, 252, 220, 0.18), 0 0 0 1px rgba(253, 252, 220, 0.12);
+  --glass-shadow-soft: 0 32px 72px -24px rgba(0, 22, 30, 0.56), 0 10px 24px -12px rgba(0, 22, 30, 0.32);
 
-  /* Layered Translucent Celadon-Espresso Surface — MBOOT Core Centerpiece */
-  --core-glass-bg: rgba(188, 216, 193, 0.085);
-  --core-glass-border: rgba(188, 216, 193, 0.26);
-  --core-glass-ring: inset 0 1px 0 rgba(247, 247, 242, 0.15), 0 22px 48px -26px rgba(10, 6, 4, 0.56);
-  --core-chip-bg: rgba(247, 247, 242, 0.06);
-  --core-chip-border: rgba(247, 247, 242, 0.14);
-  --app-action-hover: #ECECE4;
-  --well-ring: inset 0 1px 0 rgba(255, 255, 255, 0.84), inset 0 0 0 1px rgba(38, 28, 21, 0.09);
-  --hero-scrim-photo: rgba(38, 28, 21, 0.74);
-  --hero-scrim-mid: rgba(38, 28, 21, 0.36);
-  --hero-scrim-soft: rgba(38, 28, 21, 0.12);
-  --hero-scrim-edge: rgba(38, 28, 21, 0.24);
-  --modal-backdrop: rgba(24, 17, 12, 0.72);
-  --photo-scrim-top: rgba(38, 28, 21, 0.34);
-  --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  /* Layered Translucent Tropical-Teal Glass Surface — MBOOT Core Centerpiece */
+  --core-glass-bg: rgba(0, 175, 185, 0.12);
+  --core-glass-border: rgba(0, 175, 185, 0.36);
+  --core-glass-ring: inset 0 1px 0 rgba(253, 252, 220, 0.16), 0 22px 48px -26px rgba(0, 18, 26, 0.52);
+  --core-chip-bg: rgba(253, 252, 220, 0.06);
+  --core-chip-border: rgba(0, 175, 185, 0.24);
+  --app-action-hover: #F4F2C9;
+  --well-ring: inset 0 1px 0 rgba(255, 255, 240, 0.84), inset 0 0 0 1px rgba(3, 49, 64, 0.10);
+  --hero-scrim-photo: rgba(2, 44, 59, 0.72);
+  --hero-scrim-mid: rgba(2, 44, 59, 0.34);
+  --hero-scrim-soft: rgba(0, 129, 167, 0.12);
+  --hero-scrim-edge: rgba(2, 44, 59, 0.24);
+  --modal-backdrop: rgba(1, 26, 36, 0.74);
+  --photo-scrim-top: rgba(2, 44, 59, 0.32);
+  --btn-highlight: inset 0 1px 0 rgba(255, 255, 240, 0.24);
 
-  /* Soft Warm Ambient Elevation */
-  --shadow-glass: 0 36px 80px -28px rgba(18, 12, 8, 0.64), 0 12px 28px -12px rgba(18, 12, 8, 0.38);
-  --shadow-card: 0 18px 44px -24px rgba(38, 28, 21, 0.14), 0 4px 12px -4px rgba(38, 28, 21, 0.06);
-  --shadow-float: 0 28px 64px -24px rgba(18, 12, 8, 0.36);
-  --shadow-subtle: 0 6px 18px -8px rgba(38, 28, 21, 0.10);
+  /* Soft Oceanic Ambient Elevation */
+  --shadow-glass: 0 36px 80px -28px rgba(0, 20, 28, 0.62), 0 12px 28px -12px rgba(0, 20, 28, 0.36);
+  --shadow-card: 0 18px 44px -24px rgba(3, 49, 64, 0.14), 0 4px 12px -4px rgba(3, 49, 64, 0.06);
+  --shadow-float: 0 28px 64px -24px rgba(0, 20, 28, 0.36);
+  --shadow-subtle: 0 6px 18px -8px rgba(3, 49, 64, 0.10);
 
   /* Typography — Instrument Serif (Selective Editorial), DM Sans (UI/Body), Hind Siliguri (Bangla) */
   --font-serif: "Instrument Serif", "Hind Siliguri", Georgia, serif;

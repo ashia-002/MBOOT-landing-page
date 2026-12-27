@@ -25,7 +25,7 @@ body {
   line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  caret-color: var(--atomic-tangerine);
+  caret-color: var(--vibrant-coral);
 }
 
 :lang(bn),
