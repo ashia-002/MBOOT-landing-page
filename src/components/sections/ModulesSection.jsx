@@ -13,15 +13,18 @@ export default function ModulesSection() {
           </p>
         </header>
 
-        {/* Layer 1: Flat, Hairline-Ruled Architectural Blueprint + Plausible Command Center Interface */}
+        {/* Layer 1: Architectural Flowchart + Live Command Center Product Widget */}
         <section className="mboot-arch" aria-labelledby="architecture-title">
           <div className="mboot-arch__intro">
-            <h3 id="architecture-title" data-i18n="architecture_title">
-              MBOOT Platform: a multi-tenant business environment
-            </h3>
-            <p data-i18n="architecture_copy">
-              Separate business workspaces share platform services while keeping their own context, users, roles, permissions and configuration.
-            </p>
+            <div className="mboot-arch__intro-copy">
+              <h3 id="architecture-title" data-i18n="architecture_title">
+                MBOOT Platform: a multi-tenant business environment
+              </h3>
+              <p data-i18n="architecture_copy">
+                Separate business workspaces share platform services while keeping their own context, users, roles, permissions and configuration.
+              </p>
+            </div>
+            <span className="mboot-arch__platform-badge" data-i18n="architecture_platform_label">MBOOT Platform</span>
           </div>
 
           <div className="mboot-arch__schematic" aria-label="How MBOOT Platform, MBOOT Core, staff workspaces and connected systems relate">
@@ -44,6 +47,15 @@ export default function ModulesSection() {
                   <span className="mboot-arch__tenant-meta" data-i18n="arch_tenant_munchies">Menus, shift pricing, outlet approvals</span>
                 </div>
               </div>
+            </div>
+
+            {/* Flow Connector: Tenant workspaces -> MBOOT Core */}
+            <div className="mboot-arch__connector mboot-arch__connector--single" aria-hidden="true">
+              <span className="mboot-arch__flow-node">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 3.5v9M4.75 9.25 8 12.5l3.25-3.25" />
+                </svg>
+              </span>
             </div>
 
             {/* Tier 2: Central Focal Layer — MBOOT Core */}
@@ -69,7 +81,28 @@ export default function ModulesSection() {
               </ul>
             </div>
 
-            {/* Tier 3: Staff Surfaces (with realistic Command Center screen) & Connected External Systems */}
+            {/* Flow Connector: MBOOT Core -> Staff experience & Connected external systems */}
+            <div className="mboot-arch__connector mboot-arch__connector--branch" aria-hidden="true">
+              <span className="mboot-arch__branch-stem"></span>
+              <div className="mboot-arch__branch-arms">
+                <div className="mboot-arch__branch-arm mboot-arch__branch-arm--left">
+                  <span className="mboot-arch__flow-node">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8 3.5v9M4.75 9.25 8 12.5l3.25-3.25" />
+                    </svg>
+                  </span>
+                </div>
+                <div className="mboot-arch__branch-arm mboot-arch__branch-arm--right">
+                  <span className="mboot-arch__flow-node">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8 3.5v9M4.75 9.25 8 12.5l3.25-3.25" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Tier 3: Staff Surfaces (with actual Command Center widget) & Connected External Systems */}
             <div className="mboot-arch__outputs">
               <div className="mboot-arch__output mboot-arch__output--staff">
                 <span className="mboot-arch__role" data-i18n="architecture_surface_step">Staff experience</span>

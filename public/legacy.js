@@ -1367,6 +1367,7 @@
           .map(
             (step, index) => `
           <li class="journey-stage journey-stage-${index + 1}${index === 4 ? ' journey-stage-review' : ''}${index === 0 ? ' is-active' : ''}"${index === 0 ? ' aria-current="step"' : ''} data-journey-index="${index}" tabindex="0">
+            <span class="journey-stage-dot" aria-hidden="true"><i></i></span>
             <div class="journey-stage-copy">
               <span class="journey-stage-kicker">${step.step}</span>
               <h3>${step.title}</h3>

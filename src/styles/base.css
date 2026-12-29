@@ -30,8 +30,11 @@ body {
 
 :lang(bn),
 [data-lang="bn"] {
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
   font-family: var(--font-bengali);
   letter-spacing: 0;
+  line-height: 1.66;
 }
 
 :lang(bn) h1,

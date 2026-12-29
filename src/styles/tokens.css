@@ -16,8 +16,8 @@
   --plum-deep: #230847;
   --plum-deeper: #1C0638;
   --plum-darkest: #18042E;
-  --purple-ink-2: #442E5C;
-  --purple-muted: #614E78;
+  --purple-ink-2: #3F2957;
+  --purple-muted: #523E6B;
 
   --violet-deep: #6D08A3;
   --violet-luminous: #D7A4FA;
@@ -25,6 +25,7 @@
   --violet-tint-bg: #F3EAF9;
   --violet-tint-border: rgba(109, 8, 163, 0.28);
 
+  --amber-ink-light: #804B00;
   --tangerine-bright: #F97B31;
   --tangerine-hover: #F5752A;
   --tangerine-soft: rgba(236, 95, 10, 0.34);
@@ -54,10 +55,10 @@
   --color-control-bg: var(--deep-purple);
   --color-pilot-bg: var(--deep-purple);
   --color-slate-ink: var(--warm-ivory);
-  --color-slate-ink-2: #E7E0F0;
-  --color-slate-muted: #C5B7D9;
+  --color-slate-ink-2: #EAE3F3;
+  --color-slate-muted: #D2C5E3;
   --color-slate-rule: rgba(250, 248, 244, 0.14);
-  --color-slate-rule-strong: rgba(250, 248, 244, 0.25);
+  --color-slate-rule-strong: rgba(250, 248, 244, 0.26);
 
   /* Light Warm Ivory Paper, Pale Lavender Mist & Warm Amber-Cream Surfaces */
   --color-paper: var(--warm-ivory);
@@ -121,28 +122,28 @@
   --color-focus-light: var(--electric-violet);
 
   /* Restrained Smoked-Purple Glass — Hero Command Center, MBOOT Core & Arch Screen */
-  --glass-bg: rgba(30, 7, 58, 0.66);
-  --glass-bg-deep: rgba(20, 4, 41, 0.84);
+  --glass-bg: rgba(28, 6, 56, 0.68);
+  --glass-bg-deep: rgba(20, 4, 41, 0.86);
   --glass-bg-nav: rgba(28, 6, 56, 0.91);
-  --glass-topbar: rgba(19, 4, 39, 0.44);
-  --glass-tabs: rgba(19, 4, 39, 0.24);
-  --glass-inspector: rgba(18, 4, 36, 0.38);
-  --glass-statusbar: rgba(18, 4, 36, 0.46);
-  --glass-layer: rgba(250, 248, 244, 0.06);
-  --glass-layer-hover: rgba(250, 248, 244, 0.12);
-  --glass-layer-mint: rgba(140, 13, 206, 0.20);
-  --glass-layer-teal: rgba(140, 13, 206, 0.26);
-  --glass-divider: rgba(250, 248, 244, 0.13);
+  --glass-topbar: rgba(16, 3, 34, 0.50);
+  --glass-tabs: rgba(20, 4, 42, 0.30);
+  --glass-inspector: rgba(15, 3, 32, 0.42);
+  --glass-statusbar: rgba(16, 3, 34, 0.52);
+  --glass-layer: rgba(250, 248, 244, 0.07);
+  --glass-layer-hover: rgba(250, 248, 244, 0.14);
+  --glass-layer-mint: rgba(140, 13, 206, 0.22);
+  --glass-layer-teal: rgba(140, 13, 206, 0.28);
+  --glass-divider: rgba(250, 248, 244, 0.16);
   --glass-blur: 18px;
-  --glass-ring: inset 0 1px 0 rgba(250, 248, 244, 0.18), 0 0 0 1px rgba(250, 248, 244, 0.12);
-  --glass-shadow-soft: 0 32px 72px -24px rgba(14, 2, 30, 0.58), 0 10px 24px -12px rgba(14, 2, 30, 0.34);
+  --glass-ring: inset 0 1px 0 rgba(250, 248, 244, 0.24), 0 0 0 1px rgba(215, 164, 250, 0.22);
+  --glass-shadow-soft: 0 32px 72px -24px rgba(14, 2, 30, 0.60), 0 10px 24px -12px rgba(14, 2, 30, 0.36);
 
   /* Layered Translucent Electric-Violet Glass Surface — MBOOT Core Centerpiece */
-  --core-glass-bg: rgba(140, 13, 206, 0.14);
-  --core-glass-border: rgba(215, 164, 250, 0.34);
-  --core-glass-ring: inset 0 1px 0 rgba(250, 248, 244, 0.16), 0 22px 48px -26px rgba(12, 2, 26, 0.54);
-  --core-chip-bg: rgba(250, 248, 244, 0.06);
-  --core-chip-border: rgba(215, 164, 250, 0.24);
+  --core-glass-bg: linear-gradient(150deg, rgba(140, 13, 206, 0.24) 0%, rgba(78, 16, 152, 0.20) 56%, rgba(51, 0, 114, 0.28) 100%);
+  --core-glass-border: rgba(215, 164, 250, 0.42);
+  --core-glass-ring: inset 0 1px 0 rgba(250, 248, 244, 0.24), 0 18px 40px -28px rgba(10, 2, 22, 0.50);
+  --core-chip-bg: rgba(250, 248, 244, 0.08);
+  --core-chip-border: rgba(215, 164, 250, 0.30);
   --app-action-hover: #F1ECE3;
   --well-ring: inset 0 1px 0 rgba(255, 253, 249, 0.86), inset 0 0 0 1px rgba(51, 0, 114, 0.10);
   --hero-scrim-photo: rgba(30, 7, 58, 0.72);
@@ -171,8 +172,8 @@
   --tracking-tight: -0.014em;
 
   /* Fluid Type Scale — DM Sans operational scale + Instrument Serif editorial display */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.84375rem;
+  --text-sm: 0.90625rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-lead: clamp(1.0625rem, 0.45vw + 0.96rem, 1.25rem);
