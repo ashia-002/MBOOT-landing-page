@@ -157,8 +157,10 @@
   /* Soft Plum Ambient Elevation */
   --shadow-glass: 0 36px 80px -28px rgba(14, 2, 30, 0.64), 0 12px 28px -12px rgba(14, 2, 30, 0.38);
   --shadow-card: 0 18px 44px -24px rgba(51, 0, 114, 0.13), 0 4px 12px -4px rgba(51, 0, 114, 0.06);
+  --shadow-card-pulse: 0 26px 54px -4px rgba(51, 0, 114, 0.30), 0 10px 30px 4px rgba(236, 95, 10, 0.28);
   --shadow-float: 0 28px 64px -24px rgba(14, 2, 30, 0.38);
   --shadow-subtle: 0 6px 18px -8px rgba(51, 0, 114, 0.10);
+  --hero-word-glow: 0 8px 26px rgba(250, 248, 244, 0.14);
 
   /* Typography — Instrument Serif (Selective Editorial), DM Sans (UI/Body), Hind Siliguri (Bangla) */
   --font-serif: "Instrument Serif", "Hind Siliguri", Georgia, serif;

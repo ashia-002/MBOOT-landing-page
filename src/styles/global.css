@@ -553,12 +553,86 @@ button:disabled {
 
 .mboot-hero__title {
   color: var(--color-slate-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 4.35vw + 1.05rem, 4.55rem);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  max-width: 11.5ch;
+}
+
+.mboot-hero__title > span {
+  display: block;
+}
+
+/* Signature editorial emphasis for "booted." — italic Instrument Serif + white ink + ignition baseline sweep */
+.mboot-hero__title [data-i18n="hero_title_2"] {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.04em;
+  padding-bottom: 0.12em;
+  color: var(--color-slate-ink);
   font-family: var(--font-serif);
-  font-size: var(--text-display);
+  font-style: italic;
   font-weight: var(--serif-weight);
-  letter-spacing: var(--tracking-serif);
-  line-height: 1.02;
-  max-width: 10.5ch;
+  font-size: 1.18em;
+  letter-spacing: -0.01em;
+  line-height: 0.96;
+  text-shadow: var(--hero-word-glow);
+}
+
+.mboot-hero__title [data-i18n="hero_title_2"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.08em;
+  bottom: 0.04em;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--vibrant-tangerine) 0%, var(--golden-amber) 68%, transparent 100%);
+  transform-origin: left center;
+  animation:
+    mbootHeroBootDraw 0.9s var(--ease-out) both,
+    mbootHeroBootGlow 3.2s ease-in-out 0.9s infinite;
+}
+
+:lang(bn) .mboot-hero__title [data-i18n="hero_title_2"],
+[data-lang="bn"] .mboot-hero__title [data-i18n="hero_title_2"] {
+  font-family: var(--font-bengali);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.02em;
+  letter-spacing: 0;
+  line-height: 1.08;
+  padding-bottom: 0.16em;
+}
+
+@keyframes mbootHeroBootDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes mbootHeroBootGlow {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mboot-hero__title [data-i18n="hero_title_2"]::after {
+    animation: none;
+    opacity: 0.92;
+  }
 }
 
 .mboot-hero__statement {
@@ -700,7 +774,7 @@ button:disabled {
 .hero-v-tab.is-active {
   color: var(--color-slate-ink);
   font-weight: 600;
-  border-bottom-color: var(--violet-luminous);
+  border-bottom-color: var(--vibrant-tangerine);
 }
 
 .mboot-demo__channel-meta {
@@ -1448,12 +1522,12 @@ button:disabled {
 }
 
 .j-v-tab:hover {
-  color: var(--violet-deep);
+  color: var(--tangerine-light-ink);
 }
 
 .j-v-tab[aria-pressed="true"] {
   color: var(--coffee-bean);
-  border-bottom-color: var(--electric-violet);
+  border-bottom-color: var(--vibrant-tangerine);
 }
 
 .journey-experience {
@@ -2326,6 +2400,8 @@ button:disabled {
 }
 
 .mboot-setup__well {
+  position: relative;
+  isolation: isolate;
   padding: clamp(var(--space-lg), 3vw, var(--space-xl));
   border-radius: var(--radius-stage);
   background: var(--color-well-2);
@@ -2333,10 +2409,44 @@ button:disabled {
 }
 
 .mboot-source-review {
+  position: relative;
   padding: clamp(var(--space-lg), 3vw, var(--space-xl));
   border-radius: var(--radius-surface);
   background: var(--color-card);
-  box-shadow: var(--well-ring), var(--shadow-card);
+  box-shadow: var(--well-ring), var(--shadow-subtle);
+}
+
+.mboot-source-review::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-card-pulse);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  animation: mbootSourceShadowPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes mbootSourceShadowPulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mboot-source-review::after {
+    animation: none;
+    opacity: 0.4;
+    transform: none;
+  }
 }
 
 .mboot-source-review__header {
